@@ -32,6 +32,8 @@ npm install
 npm run dev
 ```
 
+Oder **`start.command`** doppelklicken (macOS: öffnet Terminal und startet den Dev-Server auf Port 9999).
+
 Die App läuft auf **[http://localhost:9999](http://localhost:9999)**.  
 **Hinweis:** Das Terminal mit `npm run dev` offen lassen; sonst erscheint „Verbindung abgelehnt“.
 
@@ -47,10 +49,17 @@ npm run build
 npm start
 ```
 
-(Port ist Standard 3000, sofern nicht anders gesetzt.)
+(Port Standard 3000.)
+
+**Production auf Port 9999:**
+
+```bash
+npm run build && npm run start:9999
+```
 
 ## Weitere Scripts
 
+- `npm run start:9999` – Production-Server auf Port 9999 (nach `npm run build`)
 - `npm run lint` – ESLint
 - `npm run import-2024` – PDF-Import (2024)
 
@@ -94,11 +103,7 @@ lohnio/
 
 ## PWA
 
-Lohnio ist als Progressive Web App (PWA) einrichtbar:
-
-- **Installation:** In Chrome/Edge auf „App installieren“ klicken; auf iOS „Zum Home-Bildschirm hinzufügen“.
-- **Manifest:** `app/manifest.ts` (Name, Icons, Theme-Farbe).
-- **Offline:** Aktuell keine Service-Worker; Installation nur für App-Symbol und eigenes Fenster.
+Lohnio ist als PWA installierbar (Chrome/Edge: „App installieren“; iOS: „Zum Home-Bildschirm hinzufügen“). Manifest: `app/manifest.ts`.
 
 ## Code Guidelines
 
