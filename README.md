@@ -32,10 +32,17 @@ npm install
 npm run dev
 ```
 
-Oder **`start.command`** doppelklicken (macOS: öffnet Terminal und startet den Dev-Server auf Port 9999).
+Oder **`lohnio.command`** / **`start.command`** doppelklicken (macOS: Terminal + Browser öffnen).
 
 Die App läuft auf **[http://localhost:9999](http://localhost:9999)**.  
-**Hinweis:** Das Terminal mit `npm run dev` offen lassen; sonst erscheint „Verbindung abgelehnt“.
+**Hinweis:** Terminal-Fenster offen lassen; sonst erscheint „Verbindung abgelehnt“.
+
+**Bei EPERM / „operation not permitted“ / uv_cwd (Projekt in Dropbox):**
+
+- **Option A – Terminal Zugriff erlauben:**  
+  **Systemeinstellungen** → **Datenschutz & Sicherheit** → **Vollzugriff auf Datenträger** → **Terminal** (bzw. „Terminal“) hinzufügen und Haken setzen. Terminal neu starten, danach `lohnio.command` erneut ausführen.
+- **Option B – Projekt außerhalb von Dropbox:**  
+  Projekt z. B. nach `~/Projekte/lohnio` kopieren und von dort aus `npm run dev` oder `./lohnio.command` starten.
 
 ### Build
 

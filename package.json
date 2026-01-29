@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "icon": "app/icon.svg",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev -p 9999",
     "build": "next build",

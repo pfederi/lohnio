@@ -1,12 +1,15 @@
 #!/bin/bash
-# Doppelklick: Startet Lohnio (Port 9999) und öffnet den Browser.
-# Terminal offen lassen – Beenden mit Ctrl+C.
+# Lohnio starten (Port 9999) und Browser öffnen.
+# Bei EPERM/uv_cwd: Systemeinstellungen > Datenschutz > Vollzugriff auf Datenträger > Terminal hinzufügen.
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
-export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
-# Server aus $HOME starten (vermeidet EPERM in Dropbox)
-(cd "$HOME" && npm --prefix "$PROJECT_DIR" run dev) &
+# Homebrew und nvm zuerst, damit Node 20+ genutzt wird (nicht /usr/local Node 18)
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh" && nvm use default
+
 echo "Starte Lohnio..."
+cd "$PROJECT_DIR" || { echo "Fehler: Konnte nicht in $PROJECT_DIR wechseln."; exit 1; }
+npm run dev &
 # Warten bis Server antwortet (max. 30 s)
 for i in {1..30}; do
   if curl -s -o /dev/null -w "%{http_code}" "http://localhost:9999" 2>/dev/null | grep -q "200\|301\|302"; then
