@@ -5,21 +5,18 @@ Ein einfaches Tool für Lohnbearbeitung, gebaut mit Next.js, TypeScript, Tailwin
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript
+- **Sprache**: TypeScript
 - **Styling**: TailwindCSS v4
-- **UI Components**: Shadcn UI
+- **UI**: Shadcn UI
 - **Deployment**: Vercel
-- **Data Storage**: JSON
+- **Daten**: JSON (lokal)
+- **PWA**: Web App Manifest, installierbar im Browser
 
 ## Design System
 
-Das Projekt verwendet ein **Minimalist Monochrome** Design System:
-- Reine Schwarz-Weiß Palette
-- Serif Typografie (Playfair Display, Source Serif 4)
-- Scharfe, geometrische Formen (0px border-radius)
-- Linienbasierte visuelle Elemente
-- Dramatische Typografie-Skala
-- Instant Transitions (100ms max)
+- **Schriften**: Calistoga (Display), Source Sans 3 (Sans), JetBrains Mono (Mono)
+- **Akzentfarbe**: #0052FF (Electric Blue)
+- **Icon/Favicon**: SVG (L-Logo), PWA-Icons
 
 ## Getting Started
 
@@ -35,7 +32,8 @@ npm install
 npm run dev
 ```
 
-Öffnen Sie [http://localhost:9999](http://localhost:9999) im Browser.
+Die App läuft auf **[http://localhost:9999](http://localhost:9999)**.  
+**Hinweis:** Das Terminal mit `npm run dev` offen lassen; sonst erscheint „Verbindung abgelehnt“.
 
 ### Build
 
@@ -49,48 +47,79 @@ npm run build
 npm start
 ```
 
+(Port ist Standard 3000, sofern nicht anders gesetzt.)
+
+## Weitere Scripts
+
+- `npm run lint` – ESLint
+- `npm run import-2024` – PDF-Import (2024)
+
 ## Projektstruktur
 
 ```
 lohnio/
-├── app/                    # Next.js App Router
-│   ├── layout.tsx         # Root Layout mit Fonts
-│   ├── page.tsx           # Startseite
-│   └── globals.css        # Design System Tokens
+├── app/
+│   ├── layout.tsx          # Root Layout, Fonts, PWA-Metadaten
+│   ├── page.tsx            # Startseite
+│   ├── globals.css
+│   ├── icon.svg            # App-Icon / Favicon
+│   ├── favicon.ico
+│   ├── manifest.ts         # PWA Web App Manifest
+│   ├── api/
+│   │   └── payroll/        # API Route (GET/POST Payroll)
+│   ├── employees/          # Mitarbeiterverwaltung
+│   ├── payroll/            # Lohnabrechnungen (Liste + [id])
+│   └── yearly/             # Jahresübersicht
 ├── components/
-│   └── ui/                # Shadcn UI Komponenten
-│       ├── button.tsx
-│       ├── card.tsx
-│       └── input.tsx
+│   ├── layout/
+│   │   └── nav.tsx
+│   └── ui/                 # Shadcn UI
 ├── lib/
-│   ├── data/              # Datenstrukturen
-│   │   ├── schema.ts      # TypeScript Interfaces
-│   │   └── initial-data.json
-│   └── utils.ts           # Utility Funktionen
-└── public/                # Statische Assets
+│   ├── constants/          # z. B. Kantone
+│   ├── data/
+│   │   ├── schema.ts       # TypeScript-Interfaces
+│   │   ├── initial-data.json
+│   │   └── payroll-data.json
+│   ├── hooks/
+│   │   └── use-payroll-data.ts
+│   └── utils/
+│       ├── data-storage.ts
+│       ├── form-helpers.ts
+│       ├── payroll-calculations.ts
+│       ├── pdf-generator.ts
+│       ├── pain001-generator.ts
+│       └── toast.ts
+└── scripts/                # z. B. import-2024-pdfs
 ```
+
+## PWA
+
+Lohnio ist als Progressive Web App (PWA) einrichtbar:
+
+- **Installation:** In Chrome/Edge auf „App installieren“ klicken; auf iOS „Zum Home-Bildschirm hinzufügen“.
+- **Manifest:** `app/manifest.ts` (Name, Icons, Theme-Farbe).
+- **Offline:** Aktuell keine Service-Worker; Installation nur für App-Symbol und eigenes Fenster.
 
 ## Code Guidelines
 
-- **Early Returns**: Verwenden Sie frühe Returns für bessere Lesbarkeit
-- **Tailwind Classes**: Nur Tailwind für Styling, kein CSS
-- **Naming**: Beschreibende Namen, Event-Handler mit "handle" Prefix
-- **Accessibility**: Alle interaktiven Elemente mit aria-labels, tabindex, etc.
-- **Const statt Function**: `const handleClick = () => {}` statt `function handleClick() {}`
-- **Types**: Immer TypeScript Types definieren
+- **Early Returns** für bessere Lesbarkeit
+- **Tailwind** für Styling
+- **Naming:** beschreibend, Event-Handler mit „handle“-Prefix
+- **Accessibility:** aria-labels, tabindex wo nötig
+- **TypeScript:** Typen konsequent nutzen
 
-## Deployment auf Vercel
+## Deployment (Vercel)
 
-Das Projekt ist für Vercel konfiguriert. Einfach das Repository mit Vercel verbinden und deployen.
+Repository mit Vercel verbinden und deployen. Build-Befehl: `npm run build`, Output: Next.js Standard.
 
 ## Datenstruktur
 
-Die Lohnbearbeitungs-Daten werden in JSON gespeichert. Die Struktur ist in `lib/data/schema.ts` definiert:
+Lohndaten liegen in JSON (`lib/data/`). Zentrale Typen in `lib/data/schema.ts`:
 
-- **Employee**: Mitarbeiterdaten
-- **PayrollEntry**: Lohnabrechnungen
-- **PayrollData**: Gesamte Datenstruktur
+- **Employee** – Mitarbeiter (inkl. E0N Quellensteuer, Gültig von/bis)
+- **PayrollEntry** – Lohnabrechnungen
+- **PayrollData** – Gesamtstruktur
 
-## License
+## Lizenz
 
-Private Projekt
+Privates Projekt.
