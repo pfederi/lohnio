@@ -1,0 +1,90 @@
+/**
+ * Datenstruktur für Schweizer Lohnabrechnung (Haushaltshilfe)
+ */
+
+export interface Employer {
+  id: string;
+  firstName: string;
+  lastName: string;
+  street: string;
+  zipCode: string;
+  city: string;
+  country?: string;
+  gender: "male" | "female";
+  iban?: string;
+  bic?: string;
+  bankName?: string;
+}
+
+export interface Employee {
+  id: string;
+  firstName: string;
+  lastName: string;
+  street: string;
+  zipCode: string;
+  city: string;
+  country?: string;
+  ahvNumber: string;
+  hourlyWage: number; // Stundenlohn in CHF
+  canton: string; // z.B. "Zürich"
+  procedure: "vereinfacht" | "ordentlich"; // Abrechnungsverfahren
+  gender: "male" | "female";
+  iban?: string;
+  bic?: string;
+  bankName?: string;
+  /** Quellensteuerabzug E0N pflichtig – 5 % Abzug vom Bruttolohn */
+  quellensteuerE0N?: boolean;
+  /** Gültig von (ISO-Datum YYYY-MM-DD), optional */
+  quellensteuerE0NFrom?: string;
+  /** Gültig bis (ISO-Datum YYYY-MM-DD), optional */
+  quellensteuerE0NTo?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PayrollEntry {
+  id: string;
+  employeeId: string;
+  period: {
+    month: number; // 1-12
+    year: number;
+  };
+  hours: number; // Anzahl geleistete Stunden
+  weekendHours?: number; // Am Wochenende geleistete Stunden (Ausnahme)
+  // Berechnungen
+  workingWage: number; // Arbeitslohn (Stundenlohn × Stunden)
+  holidayAllowance: number; // Ferienzuschlag 8.33%
+  weekendAllowance?: number; // Wochenendzuschlag 50% auf weekendHours
+  thirteenthMonth?: number; // 13. Monatslohn (nur im Dezember)
+  grossWage: number; // Bruttolohn (inkl. 13. Monatslohn im Dezember)
+  // Abzüge
+  ahvDeduction: number; // AHV/IV/EO 5.300%
+  alvDeduction: number; // ALV 1.10%
+  ktvDeduction: number; // KTV (optional)
+  nbuDeduction: number; // NBU (optional)
+  totalDeductions: number; // Total Abzüge
+  netWage: number; // Nettolohn
+  /** Quellensteuerabzug E0N 5 % (vom Bruttolohn), optional */
+  withholdingTaxE0NDeduction?: number;
+  paid: boolean; // Ob die Lohnabrechnung bereits bezahlt wurde
+  paidAt?: string; // Datum wann bezahlt wurde
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PayrollData {
+  employer: Employer;
+  employees: Employee[];
+  payrollEntries: PayrollEntry[];
+}
+
+/**
+ * Berechnungswerte für Schweizer Lohnabrechnung
+ */
+export const PAYROLL_RATES = {
+  holidayAllowance: 0.0833, // 8.33%
+  ahv: 0.053, // 5.300%
+  alv: 0.011, // 1.10%
+  ktv: 0, // Optional
+  nbu: 0, // Optional
+} as const;

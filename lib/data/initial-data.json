@@ -1,0 +1,13 @@
+{
+  "employer": {
+    "id": "employer-1",
+    "firstName": "",
+    "lastName": "",
+    "street": "",
+    "zipCode": "",
+    "city": "",
+    "country": "Schweiz"
+  },
+  "employees": [],
+  "payrollEntries": []
+}

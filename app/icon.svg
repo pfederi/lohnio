@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="#0052FF"/>
+  <!-- L für Lohnio: vertikaler Balken + horizontaler Fuss -->
+  <path d="M8 8h5v11h10v5H8V8z" fill="white"/>
+</svg>

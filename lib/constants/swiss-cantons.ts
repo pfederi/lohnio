@@ -1,0 +1,31 @@
+/**
+ * Liste aller Schweizer Kantone
+ */
+export const SWISS_CANTONS = [
+  "Zürich",
+  "Bern",
+  "Luzern",
+  "Uri",
+  "Schwyz",
+  "Obwalden",
+  "Nidwalden",
+  "Glarus",
+  "Zug",
+  "Fribourg",
+  "Solothurn",
+  "Basel-Stadt",
+  "Basel-Landschaft",
+  "Schaffhausen",
+  "Appenzell Ausserrhoden",
+  "Appenzell Innerrhoden",
+  "St. Gallen",
+  "Graubünden",
+  "Aargau",
+  "Thurgau",
+  "Ticino",
+  "Vaud",
+  "Valais",
+  "Neuchâtel",
+  "Genève",
+  "Jura",
+] as const;
