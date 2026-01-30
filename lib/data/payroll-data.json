@@ -26,14 +26,15 @@
       "procedure": "vereinfacht",
       "id": "employee-1769697046126",
       "createdAt": "2026-01-29T14:30:46.126Z",
-      "updatedAt": "2026-01-29T20:11:28.058Z",
+      "updatedAt": "2026-01-30T09:59:21.954Z",
       "gender": "female",
       "iban": "CH59 0900 0000 1537 1197 7",
       "bankName": "PostFinance AG",
       "bic": "POFICHBEXXX",
       "quellensteuerE0N": true,
       "quellensteuerE0NFrom": "2023-12-31",
-      "quellensteuerE0NTo": "2024-09-30"
+      "quellensteuerE0NTo": "2024-09-30",
+      "dateOfBirth": "1990-02-24"
     }
   ],
   "payrollEntries": [
@@ -54,10 +55,10 @@
       "nbuDeduction": 0,
       "totalDeductions": 16.12,
       "netWage": 235.75,
-      "createdAt": "2026-01-29T14:31:28.311Z",
-      "updatedAt": "2026-01-29T14:41:46.615Z",
       "paid": true,
-      "paidAt": "2026-01-29T14:41:46.615Z"
+      "paidAt": "2026-01-29T14:41:46.615Z",
+      "createdAt": "2026-01-29T14:31:28.311Z",
+      "updatedAt": "2026-01-30T09:59:41.813Z"
     },
     {
       "id": "payroll-2025-12-1769707350851",
@@ -69,17 +70,18 @@
       "hours": 7.5,
       "workingWage": 232.5,
       "holidayAllowance": 19.37,
-      "grossWage": 251.87,
-      "ahvDeduction": 13.35,
-      "alvDeduction": 2.77,
+      "thirteenthMonth": 325,
+      "grossWage": 576.87,
+      "ahvDeduction": 30.57,
+      "alvDeduction": 6.35,
       "ktvDeduction": 0,
       "nbuDeduction": 0,
-      "totalDeductions": 16.12,
-      "netWage": 235.75,
+      "totalDeductions": 36.92,
+      "netWage": 539.9499999999999,
       "paid": true,
+      "paidAt": "2026-01-29T17:49:05.383Z",
       "createdAt": "2025-12-01T00:00:00.000Z",
-      "updatedAt": "2026-01-29T17:49:05.383Z",
-      "paidAt": "2026-01-29T17:49:05.383Z"
+      "updatedAt": "2026-01-30T09:38:32.672Z"
     },
     {
       "id": "payroll-2025-11-1769707350851",
@@ -335,17 +337,18 @@
       "hours": 7,
       "workingWage": 217,
       "holidayAllowance": 18.08,
-      "grossWage": 235.08,
-      "ahvDeduction": 12.46,
-      "alvDeduction": 2.59,
+      "thirteenthMonth": 340.4,
+      "grossWage": 575.48,
+      "ahvDeduction": 30.5,
+      "alvDeduction": 6.33,
       "ktvDeduction": 0,
       "nbuDeduction": 0,
-      "totalDeductions": 15.04,
-      "netWage": 220.05,
+      "totalDeductions": 36.83,
+      "netWage": 538.65,
       "paid": true,
       "paidAt": "2024-12-01T00:00:00.000Z",
       "createdAt": "2024-12-01T00:00:00.000Z",
-      "updatedAt": "2026-01-29T19:57:45.273Z"
+      "updatedAt": "2026-01-30T09:23:31.509Z"
     },
     {
       "id": "payroll-2024-11-1769716784976",
@@ -513,21 +516,21 @@
         "month": 4,
         "year": 2024
       },
-      "hours": 7,
-      "workingWage": 217,
-      "holidayAllowance": 18.08,
-      "grossWage": 235.08,
-      "ahvDeduction": 12.46,
-      "alvDeduction": 2.59,
+      "hours": 9.3,
+      "workingWage": 288.3,
+      "holidayAllowance": 24.02,
+      "grossWage": 312.32,
+      "ahvDeduction": 16.55,
+      "alvDeduction": 3.44,
       "ktvDeduction": 0,
       "nbuDeduction": 0,
-      "totalDeductions": 15.04,
-      "netWage": 220.05,
-      "withholdingTaxE0NDeduction": 11,
+      "totalDeductions": 19.99,
+      "netWage": 292.35,
+      "withholdingTaxE0NDeduction": 15.6,
       "paid": true,
       "paidAt": "2024-04-01T00:00:00.000Z",
       "createdAt": "2024-04-01T00:00:00.000Z",
-      "updatedAt": "2026-01-29T19:56:57.670Z"
+      "updatedAt": "2026-01-30T10:30:15.542Z"
     },
     {
       "id": "payroll-2024-3-1769716617670",
@@ -597,27 +600,6 @@
       "paidAt": "2024-01-01T00:00:00.000Z",
       "createdAt": "2024-01-01T00:00:00.000Z",
       "updatedAt": "2026-01-29T19:56:57.670Z"
-    },
-    {
-      "id": "payroll-1769718413470",
-      "employeeId": "employee-1769697046126",
-      "period": {
-        "month": 2,
-        "year": 2026
-      },
-      "hours": 10,
-      "workingWage": 310,
-      "holidayAllowance": 25.82,
-      "grossWage": 335.82,
-      "ahvDeduction": 17.8,
-      "alvDeduction": 3.69,
-      "ktvDeduction": 0,
-      "nbuDeduction": 0,
-      "totalDeductions": 21.49,
-      "netWage": 314.35,
-      "paid": false,
-      "createdAt": "2026-01-29T20:26:53.470Z",
-      "updatedAt": "2026-01-29T20:26:53.470Z"
     }
   ]
 }

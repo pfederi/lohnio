@@ -21,23 +21,3 @@ export function showSuccess(message: string, description?: string) {
     duration: 3000,
   });
 }
-
-/**
- * Zeigt eine Info-Meldung als Toast an
- */
-export function showInfo(message: string, description?: string) {
-  toast.info(message, {
-    description,
-    duration: 4000,
-  });
-}
-
-/**
- * Zeigt eine Warnung als Toast an
- */
-export function showWarning(message: string, description?: string) {
-  toast.warning(message, {
-    description,
-    duration: 4000,
-  });
-}

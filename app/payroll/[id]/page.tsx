@@ -16,7 +16,7 @@ import {
 import { saveData } from "@/lib/utils/data-storage";
 import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getMonthName, getEffectiveWithholdingTaxE0N, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
-import { ArrowLeft, FileDown, Edit2, Check, X, CheckCircle2, Download } from "lucide-react";
+import { ArrowLeft, FileDown, Edit2, Check, X, CheckCircle2, Download, Trash2 } from "lucide-react";
 import { generatePayrollPDF } from "@/lib/utils/pdf-generator";
 import { downloadPain001XML } from "@/lib/utils/pain001-generator";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
@@ -117,6 +117,31 @@ export default function PayrollDetailPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!data || !payrollEntry) return;
+    if (payrollEntry.paid) {
+      showError("Bezahlte Lohnabrechnungen können nicht gelöscht werden.");
+      return;
+    }
+    if (!confirm("Diese Lohnabrechnung wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.")) {
+      return;
+    }
+
+    const updatedData: PayrollData = {
+      ...data,
+      payrollEntries: data.payrollEntries.filter((e) => e.id !== payrollEntry.id),
+    };
+
+    try {
+      await saveData(updatedData);
+      setData(updatedData);
+      showSuccess("Lohnabrechnung gelöscht");
+      router.push("/payroll");
+    } catch (error) {
+      showError("Fehler beim Löschen", error);
+    }
+  };
+
   const handleSaveEdit = async () => {
     if (!data || !payrollEntry || !editHours) return;
 
@@ -200,6 +225,7 @@ export default function PayrollDetailPage() {
   // Verwende Preview-Werte wenn im Bearbeitungsmodus, sonst Original-Werte
   const displayPayroll = previewPayroll || payrollEntry;
   const displayHours = previewPayroll ? parseFloat(editHours) : payrollEntry.hours;
+
   const effectiveE0N =
     employee != null
       ? getEffectiveWithholdingTaxE0N(
@@ -264,6 +290,10 @@ export default function PayrollDetailPage() {
                     <Button size="sm" onClick={handleMarkAsPaid}>
                       <CheckCircle2 className="size-4" />
                       Als bezahlt markieren
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleDelete} className="text-destructive hover:text-destructive">
+                      <Trash2 className="size-4" />
+                      Löschen
                     </Button>
                   </>
                 )}
@@ -400,18 +430,18 @@ export default function PayrollDetailPage() {
                   </span>
                   <span className="font-mono text-right">{formatCurrency(displayPayroll.holidayAllowance)}</span>
                 </div>
+                {displayPayroll.thirteenthMonth != null && displayPayroll.thirteenthMonth > 0 && (
+                  <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 pb-1 text-xs">
+                    <span>13. Monatslohn</span>
+                    <span></span>
+                    <span className="font-mono text-right">{formatCurrency(displayPayroll.thirteenthMonth)}</span>
+                  </div>
+                )}
                 {displayPayroll.weekendAllowance != null && displayPayroll.weekendAllowance > 0 && (
                   <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 pb-1 text-xs">
                     <span>Wochenendzuschlag 50%</span>
                     <span></span>
                     <span className="font-mono text-right">{formatCurrency(displayPayroll.weekendAllowance)}</span>
-                  </div>
-                )}
-                {displayPayroll.thirteenthMonth && displayPayroll.thirteenthMonth > 0 && (
-                  <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 pb-1 text-xs">
-                    <span>13. Monatslohn</span>
-                    <span></span>
-                    <span className="font-mono text-right">{formatCurrency(displayPayroll.thirteenthMonth)}</span>
                   </div>
                 )}
                 <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 border-t-2 border-border pt-1 text-xs font-medium">

@@ -73,16 +73,17 @@ export const calculatePayroll = (
   // Basis-Bruttolohn (ohne 13. Monatslohn)
   const baseGrossWage = workingWage + holidayAllowance + weekendAllowance;
 
-  // 13. Monatslohn berechnen (nur im Dezember), auf 5 Rappen gerundet
+  // 13. Monatslohn = Durchschnitt Bruttolohn Januar bis Dezember (nur im Dezember)
+  // Dezember zählt mit Basis-Brutto (ohne 13.), damit der 13. nicht doppelt reinkommt
   let thirteenthMonth = 0;
-  if (month === 12 && yearEntries && yearEntries.length > 0) {
-    const otherMonths = yearEntries.filter(
+  if (month === 12) {
+    const otherMonths = yearEntries?.filter(
       (e) => e.period.month !== 12 && e.period.year === payrollYear
-    );
-    if (otherMonths.length > 0) {
-      const totalNetWage = otherMonths.reduce((sum, entry) => sum + entry.netWage, 0);
-      thirteenthMonth = roundTo5Rappen(totalNetWage / otherMonths.length);
-    }
+    ) ?? [];
+    const sumOtherGross = otherMonths.reduce((sum, entry) => sum + entry.grossWage, 0);
+    const totalForAverage = sumOtherGross + baseGrossWage;
+    const count = otherMonths.length + 1;
+    thirteenthMonth = roundTo5Rappen(totalForAverage / count);
   }
 
   // Bruttolohn (inkl. 13. Monatslohn im Dezember)
@@ -114,7 +115,7 @@ export const calculatePayroll = (
     workingWage: Math.round(workingWage * 100) / 100,
     holidayAllowance: Math.round(holidayAllowance * 100) / 100,
     ...(weekendAllowance > 0 && { weekendAllowance }),
-    ...(thirteenthMonth > 0 && { thirteenthMonth: Math.round(thirteenthMonth * 100) / 100 }),
+    ...(month === 12 && { thirteenthMonth: Math.round(thirteenthMonth * 100) / 100 }),
     grossWage: Math.round(grossWage * 100) / 100,
     ahvDeduction: Math.round(ahvDeduction * 100) / 100,
     alvDeduction: Math.round(alvDeduction * 100) / 100,
@@ -145,17 +146,24 @@ export function getEffectiveWithholdingTaxE0N(
 }
 
 /**
- * Berechnet den 13. Monatslohn (Durchschnitt der monatlichen Nettolöhne), auf 5 Rappen gerundet
+ * Berechnet den Durchschnitt der monatlichen Bruttolöhne (für Anzeige „Durchschnittlicher Monatslohn/13. Monatslohn“).
+ * Dezember zählt ohne 13. Monatslohn (nur Basis-Brutto), damit der Durchschnitt nicht doppelt den 13. enthält.
+ * Auf 5 Rappen gerundet.
  */
 export const calculateThirteenthMonth = (
   payrollEntries: PayrollEntry[]
 ): number => {
   if (payrollEntries.length === 0) return 0;
 
-  const totalNetWage = payrollEntries.reduce((sum, entry) => sum + entry.netWage, 0);
-  const averageNetWage = totalNetWage / payrollEntries.length;
+  const totalBaseGross = payrollEntries.reduce((sum, entry) => {
+    const gross = entry.period.month === 12 && (entry.thirteenthMonth ?? 0) > 0
+      ? entry.grossWage - entry.thirteenthMonth!
+      : entry.grossWage;
+    return sum + gross;
+  }, 0);
+  const averageGrossWage = totalBaseGross / payrollEntries.length;
 
-  return roundTo5Rappen(averageNetWage);
+  return roundTo5Rappen(averageGrossWage);
 };
 
 /**
@@ -188,13 +196,6 @@ export const formatCurrencyDeduction = (amount: number): string => {
 };
 
 /**
- * Formatiert Prozent
- */
-export const formatPercent = (value: number): string => {
-  return `${(value * 100).toFixed(2)}%`;
-};
-
-/**
  * Monatsname auf Deutsch
  */
 export const getMonthName = (month: number): string => {
@@ -214,3 +215,60 @@ export const getMonthName = (month: number): string => {
   ];
   return months[month - 1] || "";
 };
+
+/** Toleranz für Plausibilitätsprüfung (Rundungsfehler): 10 Rappen */
+const VALIDATION_TOLERANCE = 0.1;
+
+export type PayrollValidationResult = {
+  ok: boolean;
+  errors: string[];
+};
+
+/**
+ * Prüft eine Lohnabrechnung aus dem JSON auf Plausibilität (Doppelrechnung, Konsistenz).
+ * Erkennt z. B. manuell geänderte oder inkonsistente Daten.
+ */
+export function validatePayrollEntry(entry: PayrollEntry): PayrollValidationResult {
+  const errors: string[] = [];
+  const { period } = entry;
+
+  // Abzüge: totalDeductions = ahv + alv + ktv + nbu
+  const expectedTotalDeductions =
+    entry.ahvDeduction +
+    entry.alvDeduction +
+    (entry.ktvDeduction ?? 0) +
+    (entry.nbuDeduction ?? 0);
+  if (Math.abs(entry.totalDeductions - expectedTotalDeductions) > VALIDATION_TOLERANCE) {
+    errors.push(
+      `Abzüge passen nicht (Total ${entry.totalDeductions.toFixed(2)} ≠ Summe ${expectedTotalDeductions.toFixed(2)})`
+    );
+  }
+
+  // Nettolohn: netWage = grossWage - totalDeductions
+  const expectedNet = entry.grossWage - entry.totalDeductions;
+  if (Math.abs(entry.netWage - expectedNet) > VALIDATION_TOLERANCE) {
+    errors.push(
+      `Nettolohn passen nicht (gespeichert ${entry.netWage.toFixed(2)} ≠ Brutto − Abzüge ${expectedNet.toFixed(2)})`
+    );
+  }
+
+  // Bruttolohn: grossWage = workingWage + holidayAllowance + weekendAllowance + (13. nur Dezember)
+  const baseGross =
+    entry.workingWage +
+    entry.holidayAllowance +
+    (entry.weekendAllowance ?? 0);
+  const expectedGross =
+    period.month === 12
+      ? baseGross + (entry.thirteenthMonth ?? 0)
+      : baseGross;
+  if (Math.abs(entry.grossWage - expectedGross) > VALIDATION_TOLERANCE) {
+    errors.push(
+      `Bruttolohn passen nicht (gespeichert ${entry.grossWage.toFixed(2)} ≠ erwartet ${expectedGross.toFixed(2)})`
+    );
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+  };
+}

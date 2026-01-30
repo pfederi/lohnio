@@ -400,6 +400,15 @@ export default function EmployeesPage() {
                       />
                     </div>
                     <div>
+                      <Label htmlFor="dateOfBirth">Geburtsdatum</Label>
+                      <Input
+                        id="dateOfBirth"
+                        name="dateOfBirth"
+                        type="date"
+                        defaultValue={editingEmployee?.dateOfBirth}
+                      />
+                    </div>
+                    <div>
                       <Label htmlFor="hourlyWage">Stundenlohn (CHF)</Label>
                       <Input
                         id="hourlyWage"

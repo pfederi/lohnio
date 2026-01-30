@@ -38,6 +38,7 @@ export function extractEmployeeFromFormData(
     city: formData.get("city") as string,
     country: (formData.get("country") as string) || "Schweiz",
     ahvNumber: formData.get("ahvNumber") as string,
+    dateOfBirth: (formData.get("dateOfBirth") as string)?.trim() || undefined,
     hourlyWage: parseFloat(formData.get("hourlyWage") as string),
     canton: formData.get("canton") as string,
     procedure: (formData.get("procedure") as "vereinfacht" | "ordentlich") || "vereinfacht",

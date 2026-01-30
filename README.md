@@ -105,8 +105,12 @@ lohnio/
 │       ├── pdf-generator.ts
 │       ├── pain001-generator.ts
 │       └── toast.ts
+├── public/                 # Statische Dateien
+│   └── dbst-form-11lohna-rechts-dfi-de.pdf   # Leeres ESTV-Lohnausweis Formular 11
 └── scripts/                # z. B. import-2024-pdfs
 ```
+
+**Lohnausweis (offizielles Formular):** Das leere PDF liegt als **`public/dbst-form-11lohna-rechts-dfi-de.pdf`** vor. Der Button „Offizielles Formular befüllen“ auf der Jahresübersicht befüllt dieses Template mit den Jahressummen.
 
 ## PWA
 

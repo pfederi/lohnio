@@ -25,6 +25,8 @@ export interface Employee {
   city: string;
   country?: string;
   ahvNumber: string;
+  /** Geburtsdatum ISO (YYYY-MM-DD), für Lohnausweis Formular 11 */
+  dateOfBirth?: string;
   hourlyWage: number; // Stundenlohn in CHF
   canton: string; // z.B. "Zürich"
   procedure: "vereinfacht" | "ordentlich"; // Abrechnungsverfahren

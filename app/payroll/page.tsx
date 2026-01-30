@@ -16,7 +16,7 @@ import {
 import { saveData } from "@/lib/utils/data-storage";
 import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getEffectiveWithholdingTaxE0N, getMonthName, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
 import { showError, showSuccess } from "@/lib/utils/toast";
 
@@ -110,6 +110,30 @@ export default function PayrollPage() {
     setHours(entry.hours.toString());
     setWeekendZuschlag((entry.weekendHours ?? 0) > 0);
     setWeekendHours((entry.weekendHours ?? 0).toString());
+  };
+
+  const handleDelete = async (entry: PayrollEntry) => {
+    if (!data) return;
+    if (entry.paid) {
+      showError("Bezahlte Lohnabrechnungen können nicht gelöscht werden.");
+      return;
+    }
+    if (!confirm("Diese Lohnabrechnung wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.")) {
+      return;
+    }
+
+    const updatedData: PayrollData = {
+      ...data,
+      payrollEntries: data.payrollEntries.filter((e) => e.id !== entry.id),
+    };
+
+    try {
+      await saveData(updatedData);
+      setData(updatedData);
+      showSuccess("Lohnabrechnung gelöscht");
+    } catch (error) {
+      showError("Fehler beim Löschen", error);
+    }
   };
 
   if (!data) {
@@ -334,6 +358,12 @@ export default function PayrollPage() {
                       <span>Ferienzuschlag (8.33%)</span>
                       <span className="font-mono">{formatCurrency(calculatedPayroll.holidayAllowance)}</span>
                     </div>
+                    {month === 12 && calculatedPayroll.thirteenthMonth != null && calculatedPayroll.thirteenthMonth > 0 && (
+                      <div className="flex justify-between border-b border-border pb-2">
+                        <span>13. Monatslohn</span>
+                        <span className="font-mono">{formatCurrency(calculatedPayroll.thirteenthMonth)}</span>
+                      </div>
+                    )}
                     {calculatedPayroll.weekendAllowance != null && calculatedPayroll.weekendAllowance > 0 && (
                       <div className="flex justify-between border-b border-border pb-2">
                         <span>Wochenendzuschlag (50%)</span>
@@ -426,14 +456,26 @@ export default function PayrollPage() {
                           <p className="font-mono text-xs text-muted-foreground mt-1">
                             {entry.hours}h · {formatCurrency(netPayroll)}
                           </p>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="mt-5"
-                            onClick={() => router.push(`/payroll/${entry.id}`)}
-                          >
-                            Anzeigen
-                          </Button>
+                          <div className="mt-5 flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => router.push(`/payroll/${entry.id}`)}
+                            >
+                              Anzeigen
+                            </Button>
+                            {!entry.paid && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-destructive hover:text-destructive"
+                                onClick={() => handleDelete(entry)}
+                              >
+                                <Trash2 className="size-4" />
+                                Löschen
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       );
                     })}

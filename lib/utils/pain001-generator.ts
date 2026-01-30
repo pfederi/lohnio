@@ -1,6 +1,6 @@
 import type { PayrollEntry, Employee, Employer } from "@/lib/data/schema";
 import { getMonthName, getEffectiveWithholdingTaxE0N, roundTo5Rappen } from "./payroll-calculations";
-import { showError, showWarning } from "./toast";
+import { showError } from "./toast";
 
 /**
  * Generiert eine ISO 20022 PAIN.001 XML-Datei für Kreditübertragung

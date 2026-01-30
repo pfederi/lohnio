@@ -43,12 +43,12 @@ export const generatePayrollPDF = (
     yPos,
     { fontSize: 12 }
   );
-  yPos += 10;
+  yPos += 7;
 
   // Arbeitgeber & Arbeitnehmer
   addLine(yPos, pageWidth - 2 * margin, 0.1
   );
-  yPos += 13;
+  yPos += 10;
   
   const colWidth = (pageWidth - 2 * margin) / 2;
   
@@ -78,7 +78,7 @@ export const generatePayrollPDF = (
   addLine(yPos, pageWidth - 2 * margin, 0.1);
   yPos += 8;
   addText("Grundlagen", margin, yPos, { fontSize: 12, fontStyle: "bold" });
-  yPos += 10;
+  yPos += 8;
   
   const labelWidth = 55;
   addText("Kanton:", margin, yPos, { fontSize: 10 });
@@ -124,19 +124,19 @@ export const generatePayrollPDF = (
   addText(formatCurrency(payrollEntry.holidayAllowance), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 7;
 
+  // 13. Monatslohn (nur wenn vorhanden, z.B. im Dezember)
+  if (payrollEntry.thirteenthMonth != null && payrollEntry.thirteenthMonth > 0) {
+    addText("13. Monatslohn", col1, yPos, { fontSize: 10 });
+    addText("", col2, yPos, { fontSize: 10, align: "right" });
+    addText(formatCurrency(payrollEntry.thirteenthMonth), col3, yPos, { fontSize: 10, align: "right" });
+    yPos += 7;
+  }
+
   // Wochenendzuschlag 50 % (nur wenn vorhanden)
   if (payrollEntry.weekendAllowance != null && payrollEntry.weekendAllowance > 0) {
     addText("Wochenendzuschlag 50%", col1, yPos, { fontSize: 10 });
     addText("", col2, yPos, { fontSize: 10, align: "right" });
     addText(formatCurrency(payrollEntry.weekendAllowance), col3, yPos, { fontSize: 10, align: "right" });
-    yPos += 7;
-  }
-
-  // 13. Monatslohn (nur wenn vorhanden, z.B. im Dezember)
-  if (payrollEntry.thirteenthMonth && payrollEntry.thirteenthMonth > 0) {
-    addText("13. Monatslohn", col1, yPos, { fontSize: 10 });
-    addText("", col2, yPos, { fontSize: 10, align: "right" });
-    addText(formatCurrency(payrollEntry.thirteenthMonth), col3, yPos, { fontSize: 10, align: "right" });
     yPos += 7;
   }
 
