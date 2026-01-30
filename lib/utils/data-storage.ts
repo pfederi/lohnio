@@ -1,21 +1,14 @@
+import { createClient } from "@/lib/supabase/client";
+import { fetchPayrollData, savePayrollData } from "@/lib/supabase/payroll-db";
 import type { PayrollData } from "@/lib/data/schema";
 
 /**
- * Lädt Daten aus der JSON-Datei über API
+ * Lädt Daten aus Supabase (nach Auth)
  */
 export const loadData = async (): Promise<PayrollData | null> => {
   try {
-    const response = await fetch("/api/payroll", {
-      method: "GET",
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to load data");
-    }
-
-    const data = (await response.json()) as PayrollData;
-    return data;
+    const supabase = createClient();
+    return await fetchPayrollData(supabase);
   } catch (error) {
     console.error("Error loading data:", error);
     return null;
@@ -23,25 +16,11 @@ export const loadData = async (): Promise<PayrollData | null> => {
 };
 
 /**
- * Speichert Daten in die JSON-Datei über API
+ * Speichert Daten in Supabase
  */
 export const saveData = async (data: PayrollData): Promise<void> => {
-  try {
-    const response = await fetch("/api/payroll", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to save data");
-    }
-  } catch (error) {
-    console.error("Error saving data:", error);
-    throw error;
-  }
+  const supabase = createClient();
+  await savePayrollData(supabase, data);
 };
 
 /**
@@ -66,7 +45,6 @@ export const initializeData = (): PayrollData => {
 
 /**
  * Lädt Daten oder gibt initiale Struktur zurück
- * Wrapper für einfachere Verwendung in Client-Komponenten
  */
 export const getData = async (): Promise<PayrollData> => {
   const loaded = await loadData();

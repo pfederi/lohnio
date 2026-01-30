@@ -81,8 +81,6 @@ lohnio/
 │   ├── icon.svg            # App-Icon / Favicon
 │   ├── favicon.ico
 │   ├── manifest.ts         # PWA Web App Manifest
-│   ├── api/
-│   │   └── payroll/        # API Route (GET/POST Payroll)
 │   ├── employees/          # Mitarbeiterverwaltung
 │   ├── payroll/            # Lohnabrechnungen (Liste + [id])
 │   └── yearly/             # Jahresübersicht
@@ -93,9 +91,7 @@ lohnio/
 ├── lib/
 │   ├── constants/          # z. B. Kantone
 │   ├── data/
-│   │   ├── schema.ts       # TypeScript-Interfaces
-│   │   ├── initial-data.json
-│   │   └── payroll-data.json
+│   │   └── schema.ts       # TypeScript-Interfaces (Daten in Supabase)
 │   ├── hooks/
 │   │   └── use-payroll-data.ts
 │   └── utils/
@@ -107,7 +103,7 @@ lohnio/
 │       └── toast.ts
 ├── public/                 # Statische Dateien
 │   └── dbst-form-11lohna-rechts-dfi-de.pdf   # Leeres ESTV-Lohnausweis Formular 11
-└── scripts/                # z. B. import-2024-pdfs
+└── scripts/                # z. B. dump-lohnausweis-pdf-fields
 ```
 
 **Lohnausweis (offizielles Formular):** Das leere PDF liegt als **`public/dbst-form-11lohna-rechts-dfi-de.pdf`** vor. Der Button „Offizielles Formular befüllen“ auf der Jahresübersicht befüllt dieses Template mit den Jahressummen.

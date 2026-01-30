@@ -1,0 +1,321 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Employer, Employee, PayrollEntry, PayrollData } from "@/lib/data/schema";
+
+type EmployerRow = {
+  id: string;
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  street: string;
+  zip_code: string;
+  city: string;
+  country: string | null;
+  gender: string;
+  iban: string | null;
+  bic: string | null;
+  bank_name: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type EmployeeRow = {
+  id: string;
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  street: string;
+  zip_code: string;
+  city: string;
+  country: string | null;
+  ahv_number: string;
+  date_of_birth: string | null;
+  hourly_wage: number;
+  canton: string;
+  procedure: string;
+  gender: string;
+  iban: string | null;
+  bic: string | null;
+  bank_name: string | null;
+  quellensteuer_e0n: boolean | null;
+  quellensteuer_e0n_from: string | null;
+  quellensteuer_e0n_to: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type PayrollEntryRow = {
+  id: string;
+  user_id: string;
+  employee_id: string;
+  period_month: number;
+  period_year: number;
+  hours: number;
+  weekend_hours: number | null;
+  working_wage: number;
+  holiday_allowance: number;
+  weekend_allowance: number | null;
+  thirteenth_month: number | null;
+  gross_wage: number;
+  ahv_deduction: number;
+  alv_deduction: number;
+  ktv_deduction: number;
+  nbu_deduction: number;
+  total_deductions: number;
+  net_wage: number;
+  withholding_tax_e0n_deduction: number | null;
+  paid: boolean;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+function rowToEmployer(r: EmployerRow): Employer {
+  return {
+    id: r.id,
+    firstName: r.first_name,
+    lastName: r.last_name,
+    street: r.street,
+    zipCode: r.zip_code,
+    city: r.city,
+    country: r.country ?? undefined,
+    gender: r.gender as "male" | "female",
+    iban: r.iban ?? undefined,
+    bic: r.bic ?? undefined,
+    bankName: r.bank_name ?? undefined,
+  };
+}
+
+function rowToEmployee(r: EmployeeRow): Employee {
+  return {
+    id: r.id,
+    firstName: r.first_name,
+    lastName: r.last_name,
+    street: r.street,
+    zipCode: r.zip_code,
+    city: r.city,
+    country: r.country ?? undefined,
+    ahvNumber: r.ahv_number,
+    dateOfBirth: r.date_of_birth ?? undefined,
+    hourlyWage: Number(r.hourly_wage),
+    canton: r.canton,
+    procedure: r.procedure as "vereinfacht" | "ordentlich",
+    gender: r.gender as "male" | "female",
+    iban: r.iban ?? undefined,
+    bic: r.bic ?? undefined,
+    bankName: r.bank_name ?? undefined,
+    quellensteuerE0N: r.quellensteuer_e0n ?? undefined,
+    quellensteuerE0NFrom: r.quellensteuer_e0n_from ?? undefined,
+    quellensteuerE0NTo: r.quellensteuer_e0n_to ?? undefined,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+function rowToPayrollEntry(r: PayrollEntryRow): PayrollEntry {
+  return {
+    id: r.id,
+    employeeId: r.employee_id,
+    period: { month: r.period_month, year: r.period_year },
+    hours: Number(r.hours),
+    weekendHours: r.weekend_hours != null ? Number(r.weekend_hours) : undefined,
+    workingWage: Number(r.working_wage),
+    holidayAllowance: Number(r.holiday_allowance),
+    weekendAllowance:
+      r.weekend_allowance != null ? Number(r.weekend_allowance) : undefined,
+    thirteenthMonth:
+      r.thirteenth_month != null ? Number(r.thirteenth_month) : undefined,
+    grossWage: Number(r.gross_wage),
+    ahvDeduction: Number(r.ahv_deduction),
+    alvDeduction: Number(r.alv_deduction),
+    ktvDeduction: Number(r.ktv_deduction),
+    nbuDeduction: Number(r.nbu_deduction),
+    totalDeductions: Number(r.total_deductions),
+    netWage: Number(r.net_wage),
+    withholdingTaxE0NDeduction:
+      r.withholding_tax_e0n_deduction != null
+        ? Number(r.withholding_tax_e0n_deduction)
+        : undefined,
+    paid: r.paid,
+    paidAt: r.paid_at ?? undefined,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+function employerToRow(e: Employer, userId: string): Omit<EmployerRow, "created_at" | "updated_at"> {
+  return {
+    id: e.id,
+    user_id: userId,
+    first_name: e.firstName,
+    last_name: e.lastName,
+    street: e.street,
+    zip_code: e.zipCode,
+    city: e.city,
+    country: e.country ?? null,
+    gender: e.gender,
+    iban: e.iban ?? null,
+    bic: e.bic ?? null,
+    bank_name: e.bankName ?? null,
+  };
+}
+
+function employeeToRow(
+  emp: Employee,
+  userId: string
+): Omit<EmployeeRow, "created_at" | "updated_at"> {
+  return {
+    id: emp.id,
+    user_id: userId,
+    first_name: emp.firstName,
+    last_name: emp.lastName,
+    street: emp.street,
+    zip_code: emp.zipCode,
+    city: emp.city,
+    country: emp.country ?? null,
+    ahv_number: emp.ahvNumber,
+    date_of_birth: emp.dateOfBirth ?? null,
+    hourly_wage: emp.hourlyWage,
+    canton: emp.canton,
+    procedure: emp.procedure,
+    gender: emp.gender,
+    iban: emp.iban ?? null,
+    bic: emp.bic ?? null,
+    bank_name: emp.bankName ?? null,
+    quellensteuer_e0n: emp.quellensteuerE0N ?? null,
+    quellensteuer_e0n_from: emp.quellensteuerE0NFrom ?? null,
+    quellensteuer_e0n_to: emp.quellensteuerE0NTo ?? null,
+  };
+}
+
+function payrollEntryToRow(
+  entry: PayrollEntry,
+  userId: string
+): Omit<PayrollEntryRow, "created_at" | "updated_at"> {
+  return {
+    id: entry.id,
+    user_id: userId,
+    employee_id: entry.employeeId,
+    period_month: entry.period.month,
+    period_year: entry.period.year,
+    hours: entry.hours,
+    weekend_hours: entry.weekendHours ?? null,
+    working_wage: entry.workingWage,
+    holiday_allowance: entry.holidayAllowance,
+    weekend_allowance: entry.weekendAllowance ?? null,
+    thirteenth_month: entry.thirteenthMonth ?? null,
+    gross_wage: entry.grossWage,
+    ahv_deduction: entry.ahvDeduction,
+    alv_deduction: entry.alvDeduction,
+    ktv_deduction: entry.ktvDeduction ?? 0,
+    nbu_deduction: entry.nbuDeduction ?? 0,
+    total_deductions: entry.totalDeductions,
+    net_wage: entry.netWage,
+    withholding_tax_e0n_deduction: entry.withholdingTaxE0NDeduction ?? null,
+    paid: entry.paid,
+    paid_at: entry.paidAt ?? null,
+  };
+}
+
+export async function fetchPayrollData(
+  supabase: SupabaseClient
+): Promise<PayrollData | null> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const [employerRes, employeesRes, entriesRes] = await Promise.all([
+    supabase.from("employer").select("*").eq("user_id", user.id),
+    supabase.from("employees").select("*").eq("user_id", user.id),
+    supabase.from("payroll_entries").select("*").eq("user_id", user.id),
+  ]);
+
+  if (employerRes.error || employeesRes.error || entriesRes.error) {
+    console.error("Supabase fetch error:", employerRes.error ?? employeesRes.error ?? entriesRes.error);
+    return null;
+  }
+
+  const employerRow = (employerRes.data as EmployerRow[])[0];
+  const employer: Employer = employerRow
+    ? rowToEmployer(employerRow)
+    : {
+        id: "employer-1",
+        firstName: "",
+        lastName: "",
+        street: "",
+        zipCode: "",
+        city: "",
+        country: "Schweiz",
+        gender: "male",
+      };
+
+  const employees = (employeesRes.data as EmployeeRow[]).map(rowToEmployee);
+  const payrollEntries = (entriesRes.data as PayrollEntryRow[]).map(rowToPayrollEntry);
+
+  return {
+    employer,
+    employees,
+    payrollEntries,
+  };
+}
+
+export async function savePayrollData(
+  supabase: SupabaseClient,
+  data: PayrollData
+): Promise<void> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Nicht angemeldet");
+
+  const now = new Date().toISOString();
+
+  const employerRow = {
+    ...employerToRow(data.employer, user.id),
+    updated_at: now,
+  };
+  const { error: employerError } = await supabase
+    .from("employer")
+    .upsert(employerRow, { onConflict: "user_id" });
+  if (employerError) throw employerError;
+
+  const employeeIds = new Set(data.employees.map((e) => e.id));
+  if (data.employees.length > 0) {
+    const employeeRows = data.employees.map((e) => ({
+      ...employeeToRow(e, user.id),
+      updated_at: now,
+    }));
+    const { error: empError } = await supabase.from("employees").upsert(employeeRows);
+    if (empError) throw empError;
+  }
+  const { data: existingEmployees } = await supabase
+    .from("employees")
+    .select("id")
+    .eq("user_id", user.id);
+  const toDeleteEmployees = (existingEmployees || []).filter((r) => !employeeIds.has(r.id)).map((r) => r.id);
+  if (toDeleteEmployees.length > 0) {
+    const { error: delEmpError } = await supabase.from("employees").delete().in("id", toDeleteEmployees);
+    if (delEmpError) throw delEmpError;
+  }
+
+  const entryIds = new Set(data.payrollEntries.map((e) => e.id));
+  if (data.payrollEntries.length > 0) {
+    const entryRows = data.payrollEntries.map((e) => ({
+      ...payrollEntryToRow(e, user.id),
+      updated_at: now,
+    }));
+    const { error: entriesError } = await supabase
+      .from("payroll_entries")
+      .upsert(entryRows);
+    if (entriesError) throw entriesError;
+  }
+  const { data: existingEntries } = await supabase
+    .from("payroll_entries")
+    .select("id")
+    .eq("user_id", user.id);
+  const toDeleteEntries = (existingEntries || []).filter((r) => !entryIds.has(r.id)).map((r) => r.id);
+  if (toDeleteEntries.length > 0) {
+    const { error: delEntriesError } = await supabase.from("payroll_entries").delete().in("id", toDeleteEntries);
+    if (delEntriesError) throw delEntriesError;
+  }
+}
