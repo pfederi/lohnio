@@ -28,8 +28,9 @@ function LoginForm() {
         showError("Anmeldung fehlgeschlagen", error.message);
         return;
       }
-      router.push(redirect);
-      router.refresh();
+      // Vollständige Navigation, damit Cookies/Session beim nächsten Request mitgeschickt werden (wichtig für Vercel/Production)
+      window.location.href = redirect;
+      return;
     } catch (err) {
       showError("Fehler bei der Anmeldung", err);
     } finally {
