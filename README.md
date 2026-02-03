@@ -1,6 +1,6 @@
 # Lohnio
 
-Ein einfaches Tool für Lohnbearbeitung, gebaut mit Next.js, TypeScript, TailwindCSS und Shadcn UI.
+Einfaches Tool für Lohnbearbeitung – professionelle Lohnabrechnungen für Mitarbeiter auf Stundenbasis (Haushaltshilfen, Betreuungspersonen). Gebaut mit Next.js, TypeScript, TailwindCSS und Shadcn UI.
 
 ## Tech Stack
 
@@ -8,8 +8,8 @@ Ein einfaches Tool für Lohnbearbeitung, gebaut mit Next.js, TypeScript, Tailwin
 - **Sprache**: TypeScript
 - **Styling**: TailwindCSS v4
 - **UI**: Shadcn UI
+- **Daten & Auth**: Supabase (Postgres, Auth)
 - **Deployment**: Vercel
-- **Daten**: JSON (lokal)
 - **PWA**: Web App Manifest, installierbar im Browser
 
 ## Design System
@@ -20,29 +20,34 @@ Ein einfaches Tool für Lohnbearbeitung, gebaut mit Next.js, TypeScript, Tailwin
 
 ## Getting Started
 
+### Voraussetzungen
+
+- Node.js >= 20.9
+- Supabase-Projekt (Dashboard: [supabase.com](https://supabase.com))
+
 ### Installation
 
 ```bash
 npm install
 ```
 
-### Development
+Umgebungsvariablen anlegen (z. B. `.env.local`), siehe `.env.local.example`:
+
+- `NEXT_PUBLIC_SUPABASE_URL` – Supabase Project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` – Supabase Anon/Public Key
+
+Optional (Admin-Seite, User-Liste, Bestätigungsmail erneut senden):
+
+- `SUPABASE_SERVICE_ROLE_KEY` – Service Role Key (niemals im Client verwenden)
+- `NEXT_PUBLIC_ADMIN_EMAIL` – E-Mail des Admins (z. B. für `/admin`)
+
+### Entwicklung
 
 ```bash
 npm run dev
 ```
 
-Oder **`lohnio.command`** / **`start.command`** doppelklicken (macOS: Terminal + Browser öffnen).
-
-Die App läuft auf **[http://localhost:9999](http://localhost:9999)**.  
-**Hinweis:** Terminal-Fenster offen lassen; sonst erscheint „Verbindung abgelehnt“.
-
-**Bei EPERM / „operation not permitted“ / uv_cwd (Projekt in Dropbox):**
-
-- **Option A – Terminal Zugriff erlauben:**  
-  **Systemeinstellungen** → **Datenschutz & Sicherheit** → **Vollzugriff auf Datenträger** → **Terminal** (bzw. „Terminal“) hinzufügen und Haken setzen. Terminal neu starten, danach `lohnio.command` erneut ausführen.
-- **Option B – Projekt außerhalb von Dropbox:**  
-  Projekt z. B. nach `~/Projekte/lohnio` kopieren und von dort aus `npm run dev` oder `./lohnio.command` starten.
+App: [http://localhost:9999](http://localhost:9999).
 
 ### Build
 
@@ -50,87 +55,69 @@ Die App läuft auf **[http://localhost:9999](http://localhost:9999)**.
 npm run build
 ```
 
-### Production
+## Scripts
 
-```bash
-npm start
-```
-
-(Port Standard 3000.)
-
-**Production auf Port 9999:**
-
-```bash
-npm run build && npm run start:9999
-```
-
-## Weitere Scripts
-
-- `npm run start:9999` – Production-Server auf Port 9999 (nach `npm run build`)
+- `npm run dev` – Entwicklungsserver (Port 9999)
+- `npm run build` – Production-Build
+- `npm run start` – Production-Server (z. B. nach Build, Port 3000)
 - `npm run lint` – ESLint
-- `npm run import-2024` – PDF-Import (2024)
+- `npm run lohnausweis-felder` – PDF-Felder für Lohnausweis ausgeben
 
 ## Projektstruktur
 
 ```
 lohnio/
 ├── app/
-│   ├── layout.tsx          # Root Layout, Fonts, PWA-Metadaten
-│   ├── page.tsx            # Startseite
-│   ├── globals.css
-│   ├── icon.svg            # App-Icon / Favicon
-│   ├── favicon.ico
-│   ├── manifest.ts         # PWA Web App Manifest
-│   ├── employees/          # Mitarbeiterverwaltung
-│   ├── payroll/            # Lohnabrechnungen (Liste + [id])
-│   └── yearly/             # Jahresübersicht
+│   ├── layout.tsx, page.tsx, globals.css
+│   ├── auth/           # Login, Signup, Callback
+│   ├── admin/          # Admin (Usermanagement, nur für Admin-E-Mail)
+│   ├── settings/       # Einstellungen, Konto teilen
+│   ├── invite/         # Einladung annehmen
+│   ├── employees/      # Mitarbeiterverwaltung
+│   ├── payroll/        # Lohnabrechnungen (Liste + Detail)
+│   ├── yearly/         # Jahresübersicht, Lohnausweis
+│   └── release-notes/
 ├── components/
-│   ├── layout/
-│   │   └── nav.tsx
-│   └── ui/                 # Shadcn UI
+│   ├── layout/         # Nav, Footer
+│   └── ui/              # Shadcn UI
 ├── lib/
-│   ├── constants/          # z. B. Kantone
-│   ├── data/
-│   │   └── schema.ts       # TypeScript-Interfaces (Daten in Supabase)
+│   ├── data/schema.ts   # Typen (Employer, Employee, PayrollEntry)
+│   ├── supabase/        # Client, Server, Admin, payroll-db
 │   ├── hooks/
-│   │   └── use-payroll-data.ts
-│   └── utils/
-│       ├── data-storage.ts
-│       ├── form-helpers.ts
-│       ├── payroll-calculations.ts
-│       ├── pdf-generator.ts
-│       ├── pain001-generator.ts
-│       └── toast.ts
-├── public/                 # Statische Dateien
-│   └── dbst-form-11lohna-rechts-dfi-de.pdf   # Leeres ESTV-Lohnausweis Formular 11
-└── scripts/                # z. B. dump-lohnausweis-pdf-fields
+│   └── utils/           # Berechnungen, PDF, PAIN, Toast, etc.
+├── supabase/
+│   └── migrations/      # SQL-Migrationen (in Supabase ausführen)
+└── public/              # Statische Dateien, Lohnausweis-PDF
 ```
 
-**Lohnausweis (offizielles Formular):** Das leere PDF liegt als **`public/dbst-form-11lohna-rechts-dfi-de.pdf`** vor. Der Button „Offizielles Formular befüllen“ auf der Jahresübersicht befüllt dieses Template mit den Jahressummen.
+**Lohnausweis:** Das leere ESTV-Formular 11 liegt unter `public/`. Die Jahresübersicht bietet „Offizielles Formular befüllen“.
 
-## PWA
+## Daten & Supabase
 
-Lohnio ist als PWA installierbar (Chrome/Edge: „App installieren“; iOS: „Zum Home-Bildschirm hinzufügen“). Manifest: `app/manifest.ts`.
+- **Auth**: E-Mail/Passwort, Session per Cookies (SSR).
+- **Daten**: `employer`, `employees`, `payroll_entries` (mit RLS). Account-Members für geteiltes Konto.
+- **Migrationen**: SQL-Dateien in `supabase/migrations/` im Supabase SQL Editor ausführen.
 
-## Code Guidelines
-
-- **Early Returns** für bessere Lesbarkeit
-- **Tailwind** für Styling
-- **Naming:** beschreibend, Event-Handler mit „handle“-Prefix
-- **Accessibility:** aria-labels, tabindex wo nötig
-- **TypeScript:** Typen konsequent nutzen
+Typen und Konstanten in `lib/data/schema.ts`.
 
 ## Deployment (Vercel)
 
-Repository mit Vercel verbinden und deployen. Build-Befehl: `npm run build`, Output: Next.js Standard.
+1. Repo mit Vercel verbinden, Build: `npm run build`.
+2. Umgebungsvariablen setzen:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+3. In Supabase: **Auth → URL Configuration** – Site URL und Redirect URLs für Production eintragen.
 
-## Datenstruktur
+## PWA
 
-Lohndaten liegen in JSON (`lib/data/`). Zentrale Typen in `lib/data/schema.ts`:
+Lohnio ist als PWA installierbar (Manifest: `app/manifest.ts`).
 
-- **Employee** – Mitarbeiter (inkl. E0N Quellensteuer, Gültig von/bis)
-- **PayrollEntry** – Lohnabrechnungen
-- **PayrollData** – Gesamtstruktur
+## Code Guidelines
+
+- **Early Returns** für Lesbarkeit
+- **Tailwind** für Styling
+- **Accessibility**: WCAG-orientiert (Skip-Link, Fokus, ARIA, semantische Struktur)
+- **TypeScript**: Typen konsequent nutzen
 
 ## Lizenz
 
