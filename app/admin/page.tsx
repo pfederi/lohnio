@@ -21,22 +21,35 @@ type AdminUser = {
 export default function AdminPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState<string | null>(null);
   const [resendEmail, setResendEmail] = useState<string | null>(null);
   const [resendLink, setResendLink] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchUsers = async () => {
       setUsersLoading(true);
+      setUsersError(null);
       try {
         const res = await fetch("/api/admin/users");
         if (!res.ok) {
-          if (res.status === 403) return;
-          throw new Error(await res.text());
+          if (res.status === 403) {
+            setUsersError("Kein Zugriff. Deine E-Mail muss in NEXT_PUBLIC_ADMIN_EMAIL auf Vercel hinterlegt sein.");
+            return;
+          }
+          if (res.status === 503) {
+            setUsersError("Admin nicht konfiguriert. Auf Vercel NEXT_PUBLIC_ADMIN_EMAIL setzen.");
+            return;
+          }
+          const text = await res.text();
+          setUsersError(text || "Nutzer konnten nicht geladen werden.");
+          setUsers([]);
+          return;
         }
         const json = await res.json();
         setUsers(json.users ?? []);
-      } catch {
+      } catch (err) {
         setUsers([]);
+        setUsersError(err instanceof Error ? err.message : "Fehler beim Laden.");
       } finally {
         setUsersLoading(false);
       }
@@ -96,8 +109,10 @@ export default function AdminPage() {
         <h2 className="text-lg font-medium text-foreground mb-4">Usermanagement</h2>
         <Card>
           <CardContent className="pt-6">
-            {users.length === 0 ? (
-              <p className="text-muted-foreground text-sm">Keine Nutzer geladen (oder kein Zugriff).</p>
+            {usersError ? (
+              <p className="text-sm text-amber-600 dark:text-amber-400">{usersError}</p>
+            ) : users.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Keine Nutzer geladen.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" aria-label="Usermanagement: alle Nutzer mit Lohnabrechnungen, Mitarbeitenden und Verknüpfungen">

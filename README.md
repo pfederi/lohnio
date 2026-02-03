@@ -106,6 +106,7 @@ Typen und Konstanten in `lib/data/schema.ts`.
 2. Umgebungsvariablen setzen:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - **Admin-Seite (Usermanagement):** `NEXT_PUBLIC_ADMIN_EMAIL` (z. B. deine E-Mail) und `SUPABASE_SERVICE_ROLE_KEY` (Supabase Dashboard → Project Settings → API → service_role). Ohne diese beiden zeigt die Admin-Seite „Kein Zugriff“ bzw. „Admin nicht konfiguriert“.
 3. In Supabase: **Auth → URL Configuration** – Site URL und Redirect URLs für Production eintragen.
 
 ### Warnung: "Configuration Settings in Production differ from Project Settings"
