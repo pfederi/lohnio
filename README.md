@@ -14,7 +14,7 @@ Einfaches Tool für Lohnbearbeitung – professionelle Lohnabrechnungen für Mit
 
 ## Design System
 
-- **Schriften**: Calistoga (Display), Source Sans 3 (Sans), JetBrains Mono (Mono)
+- **Schriften**: Source Sans 3 (Sans), JetBrains Mono (Mono)
 - **Akzentfarbe**: #0052FF (Electric Blue)
 - **Icon/Favicon**: SVG (L-Logo), PWA-Icons
 
