@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Lohnio - Lohnbearbeitung",
     short_name: "Lohnio",
-    description: "Einfaches Tool für Lohnbearbeitung",
+    description: "Lohnbearbeitung für Mitarbeiter auf Stundenbasis – Haushaltshilfen und Betreuungspersonen.",
     start_url: "/",
     display: "standalone",
     background_color: "#0052FF",

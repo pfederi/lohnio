@@ -30,6 +30,12 @@ export function extractEmployeeFromFormData(
 ): Omit<Employee, "id" | "createdAt" | "updatedAt"> {
   const quellensteuerE0NFrom = (formData.get("quellensteuerE0NFrom") as string)?.trim();
   const quellensteuerE0NTo = (formData.get("quellensteuerE0NTo") as string)?.trim();
+  const holidayPercentRaw = (formData.get("holidayAllowancePercent") as string)?.trim();
+  const holidayAllowancePercent =
+    holidayPercentRaw !== "" && holidayPercentRaw != null
+      ? parseFloat(holidayPercentRaw)
+      : undefined;
+
   return {
     firstName: formData.get("firstName") as string,
     lastName: formData.get("lastName") as string,
@@ -40,6 +46,7 @@ export function extractEmployeeFromFormData(
     ahvNumber: formData.get("ahvNumber") as string,
     dateOfBirth: (formData.get("dateOfBirth") as string)?.trim() || undefined,
     hourlyWage: parseFloat(formData.get("hourlyWage") as string),
+    holidayAllowancePercent,
     canton: formData.get("canton") as string,
     procedure: (formData.get("procedure") as "vereinfacht" | "ordentlich") || "vereinfacht",
     gender: (formData.get("gender") as "male" | "female") || "male",

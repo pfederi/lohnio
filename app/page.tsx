@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, getEffectiveWithholdingTaxE0N, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 export default function Home() {
   const { data, loading } = usePayrollData();
@@ -27,16 +28,20 @@ export default function Home() {
       : 0;
 
   if (loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center">Laden...</div>;
+    return <LoadingSpinner />;
   }
 
   if (!data) {
-    return <div className="min-h-screen bg-background flex items-center justify-center">Keine Daten gefunden</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="text-muted-foreground">Keine Daten gefunden</p>
+      </div>
+    );
   }
 
   return (
     <div className="bg-background">
-      <main className="container mx-auto max-w-6xl px-6 py-16 md:px-8 lg:px-12">
+      <div className="container mx-auto max-w-6xl px-6 py-16 md:px-8 lg:px-12">
         {/* Hero Section */}
         <section className="mb-16">
           <div className="inline-flex items-center gap-3 rounded-full border border-accent/30 bg-accent/5 px-5 py-2 mb-8">
@@ -49,7 +54,7 @@ export default function Home() {
             Lohnio
           </h1>
           <p className="text-lg md:text-xl lg:text-2xl leading-relaxed text-muted-foreground max-w-2xl">
-            Einfaches Tool für Lohnbearbeitung. Erstelle professionelle Lohnabrechnungen in wenigen Minuten.
+            Einfaches Tool für Lohnbearbeitung. Erstelle professionelle Lohnabrechnungen in wenigen Minuten – für Mitarbeiter auf Stundenbasis wie Haushaltshilfen und Betreuungspersonen.
           </p>
         </section>
 
@@ -117,7 +122,7 @@ export default function Home() {
             </Link>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

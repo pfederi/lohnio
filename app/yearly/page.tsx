@@ -24,6 +24,7 @@ import {
 import { fillLohnausweisForm } from "@/lib/utils/lohnausweis-fill-form";
 import type { Employee, PayrollEntry } from "@/lib/data/schema";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { CheckCircle2, FileText } from "lucide-react";
 
 function YearlyPageContent() {
@@ -86,7 +87,7 @@ function YearlyPageContent() {
   };
 
   if (loading) {
-    return <div className="min-h-screen bg-background flex items-center justify-center">Laden...</div>;
+    return <LoadingSpinner />;
   }
 
   if (!data) {
@@ -406,7 +407,7 @@ function YearlyPageContent() {
 
 export default function YearlyPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center">Laden...</div>}>
+    <Suspense fallback={<LoadingSpinner />}>
       <YearlyPageContent />
     </Suspense>
   );

@@ -1,4 +1,4 @@
-import { PAYROLL_RATES } from "@/lib/data/schema";
+import { DEFAULT_HOLIDAY_ALLOWANCE_PERCENT, PAYROLL_RATES } from "@/lib/data/schema";
 import type { Employee, PayrollEntry } from "@/lib/data/schema";
 
 /** Wochenendzuschlag: 50 % auf die Wochenendstunden */
@@ -6,6 +6,11 @@ const WEEKEND_ALLOWANCE_RATE = 0.5;
 
 /** Quellensteuer E0N: 5 % vom Bruttolohn */
 const WITHHOLDING_TAX_E0N_RATE = 0.05;
+
+/** Gibt den Ferienzuschlag in Prozent für Anzeige zurück (z. B. 8.33). */
+export function getHolidayAllowancePercent(employee: Employee): number {
+  return employee.holidayAllowancePercent ?? DEFAULT_HOLIDAY_ALLOWANCE_PERCENT;
+}
 
 /**
  * Prüft, ob für einen Mitarbeiter im angegebenen Monat/Jahr Quellensteuerabzug E0N gilt.
@@ -61,8 +66,10 @@ export const calculatePayroll = (
   // Arbeitslohn
   const workingWage = hourlyWage * hours;
 
-  // Ferienzuschlag (8.33%)
-  const holidayAllowance = workingWage * PAYROLL_RATES.holidayAllowance;
+  // Ferienzuschlag (pro MA konfigurierbar, Standard 8.33 %)
+  const holidayRate =
+    (employee.holidayAllowancePercent ?? DEFAULT_HOLIDAY_ALLOWANCE_PERCENT) / 100;
+  const holidayAllowance = workingWage * holidayRate;
 
   // Wochenendzuschlag (50 % auf Wochenendstunden)
   const weekendAllowance =

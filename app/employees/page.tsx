@@ -18,7 +18,9 @@ import { Trash2, Edit2, Plus } from "lucide-react";
 import { SWISS_CANTONS } from "@/lib/constants/swiss-cantons";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
 import { extractEmployerFromFormData, extractEmployeeFromFormData } from "@/lib/utils/form-helpers";
+import { getHolidayAllowancePercent } from "@/lib/utils/payroll-calculations";
 import { showError, showSuccess } from "@/lib/utils/toast";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 export default function EmployeesPage() {
   const { data, setData, loading } = usePayrollData();
@@ -119,8 +121,8 @@ export default function EmployeesPage() {
     setShowEmployeeForm(true);
   };
 
-  if (!data) {
-    return <div className="bg-background">Laden...</div>;
+  if (loading || !data) {
+    return <LoadingSpinner />;
   }
 
   return (
@@ -420,6 +422,25 @@ export default function EmployeesPage() {
                       />
                     </div>
                     <div>
+                      <Label htmlFor="holidayAllowancePercent">Ferienzuschlag (%)</Label>
+                      <Input
+                        id="holidayAllowancePercent"
+                        name="holidayAllowancePercent"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="100"
+                        placeholder="8.33"
+                        defaultValue={
+                          editingEmployee?.holidayAllowancePercent ?? 8.33
+                        }
+                        className="mt-1"
+                      />
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Standard 8,33% (4 Wochen). 5 Wochen: 10,64%. 6 Wochen: 13,04%.
+                      </p>
+                    </div>
+                    <div>
                       <Label htmlFor="canton">Kanton</Label>
                       <Select
                         name="canton"
@@ -566,7 +587,7 @@ export default function EmployeesPage() {
                           AHV: {employee.ahvNumber}
                         </p>
                         <p className="mt-1 text-sm text-muted-foreground">
-                          CHF {employee.hourlyWage.toFixed(2)}/h · {employee.canton}
+                          CHF {employee.hourlyWage.toFixed(2)}/h · Ferien {getHolidayAllowancePercent(employee).toFixed(1)}% · {employee.canton}
                         </p>
                         {employee.quellensteuerE0N && (
                           <p className="mt-1 text-sm text-muted-foreground">

@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { saveData } from "@/lib/utils/data-storage";
-import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getMonthName, getEffectiveWithholdingTaxE0N, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
+import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getMonthName, getEffectiveWithholdingTaxE0N, getHolidayAllowancePercent, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
 import { ArrowLeft, FileDown, Edit2, Check, X, CheckCircle2, Download, Trash2 } from "lucide-react";
 import { generatePayrollPDF } from "@/lib/utils/pdf-generator";
@@ -424,7 +424,7 @@ export default function PayrollDetailPage() {
                   <span className="font-mono text-right">{formatCurrency(displayPayroll.workingWage)}</span>
                 </div>
                 <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-4 pb-1 text-xs">
-                  <span>Ferienzuschlag 8.33%</span>
+                  <span>Ferienzuschlag {getHolidayAllowancePercent(employee).toFixed(2)}%</span>
                   <span className="font-mono text-right">
                     {formatCurrency((displayPayroll.holidayAllowance / displayHours))}
                   </span>

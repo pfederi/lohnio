@@ -1,5 +1,5 @@
 /**
- * Datenstruktur für Schweizer Lohnabrechnung (Haushaltshilfe)
+ * Datenstruktur für Schweizer Lohnabrechnung (Mitarbeiter auf Stundenbasis: Haushaltshilfen, Betreuungspersonen)
  */
 
 export interface Employer {
@@ -28,6 +28,8 @@ export interface Employee {
   /** Geburtsdatum ISO (YYYY-MM-DD), für Lohnausweis Formular 11 */
   dateOfBirth?: string;
   hourlyWage: number; // Stundenlohn in CHF
+  /** Ferienzuschlag in Prozent (z. B. 8.33 für 4 Wochen, 10.64 für 5 Wochen). Standard 8.33 %. */
+  holidayAllowancePercent?: number;
   canton: string; // z.B. "Zürich"
   procedure: "vereinfacht" | "ordentlich"; // Abrechnungsverfahren
   gender: "male" | "female";
@@ -80,11 +82,14 @@ export interface PayrollData {
   payrollEntries: PayrollEntry[];
 }
 
+/** Standard-Ferienzuschlag in Prozent (4 Wochen Ferienanspruch). */
+export const DEFAULT_HOLIDAY_ALLOWANCE_PERCENT = 8.33;
+
 /**
  * Berechnungswerte für Schweizer Lohnabrechnung
  */
 export const PAYROLL_RATES = {
-  holidayAllowance: 0.0833, // 8.33%
+  holidayAllowance: 0.0833, // 8.33% (Fallback, wenn kein MA-Wert)
   ahv: 0.053, // 5.300%
   alv: 0.011, // 1.10%
   ktv: 0, // Optional

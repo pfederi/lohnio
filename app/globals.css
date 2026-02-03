@@ -111,6 +111,26 @@
   code, pre {
     font-family: var(--font-mono), monospace;
   }
+  
+  /* WCAG: sichtbarer Fokus für Tastaturbedienung (nur bei :focus-visible, nicht bei Maus) */
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Screen-reader-only: für Skip-Link und versteckte Beschriftungen */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 @layer utilities {

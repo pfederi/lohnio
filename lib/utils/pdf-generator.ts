@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import type { PayrollEntry, Employee, Employer } from "@/lib/data/schema";
-import { formatCurrency, formatCurrencyDeduction, getMonthName, getEffectiveWithholdingTaxE0N, roundTo5Rappen } from "./payroll-calculations";
+import { formatCurrency, formatCurrencyDeduction, getMonthName, getEffectiveWithholdingTaxE0N, getHolidayAllowancePercent, roundTo5Rappen } from "./payroll-calculations";
 
 export const generatePayrollPDF = (
   payrollEntry: PayrollEntry,
@@ -118,8 +118,8 @@ export const generatePayrollPDF = (
   addText(formatCurrency(payrollEntry.workingWage), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 7;
 
-  // Ferienzuschlag
-  addText("Ferienzuschlag 8.33%", col1, yPos, { fontSize: 10 });
+  // Ferienzuschlag (pro MA konfigurierbar)
+  addText(`Ferienzuschlag ${getHolidayAllowancePercent(employee).toFixed(2)}%`, col1, yPos, { fontSize: 10 });
   addText(formatCurrency(payrollEntry.holidayAllowance / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
   addText(formatCurrency(payrollEntry.holidayAllowance), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 7;

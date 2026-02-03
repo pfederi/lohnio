@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { showError } from "@/lib/utils/toast";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 function LoginForm() {
   const router = useRouter();
@@ -25,7 +26,7 @@ function LoginForm() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        showError("Anmeldung fehlgeschlagen", error.message);
+        showError("Anmeldung fehlgeschlagen", error);
         return;
       }
       // Vollständige Navigation, damit Cookies/Session beim nächsten Request mitgeschickt werden (wichtig für Vercel/Production)
@@ -92,7 +93,13 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-[calc(100vh-4rem)] items-center justify-center text-muted-foreground">Laden…</div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
+          <LoadingSpinner fullScreen={false} />
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
   );

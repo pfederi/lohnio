@@ -14,11 +14,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { saveData } from "@/lib/utils/data-storage";
-import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getEffectiveWithholdingTaxE0N, getMonthName, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
+import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getEffectiveWithholdingTaxE0N, getHolidayAllowancePercent, getMonthName, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
 import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
 import { showError, showSuccess } from "@/lib/utils/toast";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 export default function PayrollPage() {
   const router = useRouter();
@@ -136,8 +137,8 @@ export default function PayrollPage() {
     }
   };
 
-  if (!data) {
-    return <div className="bg-background">Laden...</div>;
+  if (loading || !data) {
+    return <LoadingSpinner />;
   }
 
   const selectedEmployee = data.employees.find((e) => e.id === selectedEmployeeId);
@@ -355,7 +356,7 @@ export default function PayrollPage() {
                       <span className="font-mono">{formatCurrency(calculatedPayroll.workingWage)}</span>
                     </div>
                     <div className="flex justify-between border-b border-border pb-2">
-                      <span>Ferienzuschlag (8.33%)</span>
+                      <span>Ferienzuschlag ({getHolidayAllowancePercent(selectedEmployee).toFixed(2)}%)</span>
                       <span className="font-mono">{formatCurrency(calculatedPayroll.holidayAllowance)}</span>
                     </div>
                     {month === 12 && calculatedPayroll.thirteenthMonth != null && calculatedPayroll.thirteenthMonth > 0 && (

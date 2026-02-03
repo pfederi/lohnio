@@ -1,14 +1,32 @@
 import { toast } from "sonner";
 
+/** Kurze Fehlermeldungen für Nutzer; keine URLs oder überlangen Texte. */
+function sanitizeErrorDescription(msg: string | undefined): string | undefined {
+  if (!msg || typeof msg !== "string") return undefined;
+  const trimmed = msg.trim();
+  if (trimmed.length > 200) return undefined;
+  if (/https?:\/\//i.test(trimmed)) return undefined;
+  return trimmed;
+}
+
 /**
- * Zeigt eine Fehlermeldung als Toast an
+ * Zeigt eine Fehlermeldung als Toast an.
+ * Interne Fehlerdetails werden nur in kurzer, bereinigter Form angezeigt.
  */
 export function showError(message: string, error?: unknown) {
-  console.error(message, error);
-  const errorMessage = error instanceof Error ? error.message : undefined;
+  if (process.env.NODE_ENV === "development") {
+    console.error(message, error);
+  }
+  const rawMessage =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null && "message" in error
+        ? String((error as { message: string }).message)
+        : undefined;
+  const description = sanitizeErrorDescription(rawMessage);
   toast.error(message, {
-    description: errorMessage,
-    duration: 5000,
+    description,
+    duration: 8000,
   });
 }
 

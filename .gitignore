@@ -30,8 +30,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files – niemals echte Keys/Secrets committen
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+# Beispiel-Datei ohne echte Werte darf ins Repo
+!.env.local.example
 
 # vercel
 .vercel

@@ -30,6 +30,7 @@ type EmployeeRow = {
   ahv_number: string;
   date_of_birth: string | null;
   hourly_wage: number;
+  holiday_allowance_percent: number | null;
   canton: string;
   procedure: string;
   gender: string;
@@ -97,6 +98,8 @@ function rowToEmployee(r: EmployeeRow): Employee {
     ahvNumber: r.ahv_number,
     dateOfBirth: r.date_of_birth ?? undefined,
     hourlyWage: Number(r.hourly_wage),
+    holidayAllowancePercent:
+      r.holiday_allowance_percent != null ? Number(r.holiday_allowance_percent) : undefined,
     canton: r.canton,
     procedure: r.procedure as "vereinfacht" | "ordentlich",
     gender: r.gender as "male" | "female",
@@ -175,6 +178,7 @@ function employeeToRow(
     ahv_number: emp.ahvNumber,
     date_of_birth: emp.dateOfBirth ?? null,
     hourly_wage: emp.hourlyWage,
+    holiday_allowance_percent: emp.holidayAllowancePercent ?? null,
     canton: emp.canton,
     procedure: emp.procedure,
     gender: emp.gender,
@@ -216,6 +220,16 @@ function payrollEntryToRow(
   };
 }
 
+/** Gibt die Account-ID zurück (eigenes Konto oder Konto, zu dem man eingeladen ist). */
+export async function getAccountId(supabase: SupabaseClient): Promise<string | null> {
+  const { data, error } = await supabase.rpc("get_my_account_id");
+  if (error) {
+    console.error("get_my_account_id error:", error);
+    return null;
+  }
+  return data ?? null;
+}
+
 export async function fetchPayrollData(
   supabase: SupabaseClient
 ): Promise<PayrollData | null> {
@@ -224,10 +238,13 @@ export async function fetchPayrollData(
   } = await supabase.auth.getUser();
   if (!user) return null;
 
+  const accountId = await getAccountId(supabase);
+  if (!accountId) return null;
+
   const [employerRes, employeesRes, entriesRes] = await Promise.all([
-    supabase.from("employer").select("*").eq("user_id", user.id),
-    supabase.from("employees").select("*").eq("user_id", user.id),
-    supabase.from("payroll_entries").select("*").eq("user_id", user.id),
+    supabase.from("employer").select("*").eq("user_id", accountId),
+    supabase.from("employees").select("*").eq("user_id", accountId),
+    supabase.from("payroll_entries").select("*").eq("user_id", accountId),
   ]);
 
   if (employerRes.error || employeesRes.error || entriesRes.error) {
@@ -268,10 +285,13 @@ export async function savePayrollData(
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Nicht angemeldet");
 
+  const accountId = await getAccountId(supabase);
+  if (!accountId) throw new Error("Kein Konto zugeordnet");
+
   const now = new Date().toISOString();
 
   const employerRow = {
-    ...employerToRow(data.employer, user.id),
+    ...employerToRow(data.employer, accountId),
     updated_at: now,
   };
   const { error: employerError } = await supabase
@@ -282,7 +302,7 @@ export async function savePayrollData(
   const employeeIds = new Set(data.employees.map((e) => e.id));
   if (data.employees.length > 0) {
     const employeeRows = data.employees.map((e) => ({
-      ...employeeToRow(e, user.id),
+      ...employeeToRow(e, accountId),
       updated_at: now,
     }));
     const { error: empError } = await supabase.from("employees").upsert(employeeRows);
@@ -291,7 +311,7 @@ export async function savePayrollData(
   const { data: existingEmployees } = await supabase
     .from("employees")
     .select("id")
-    .eq("user_id", user.id);
+    .eq("user_id", accountId);
   const toDeleteEmployees = (existingEmployees || []).filter((r) => !employeeIds.has(r.id)).map((r) => r.id);
   if (toDeleteEmployees.length > 0) {
     const { error: delEmpError } = await supabase.from("employees").delete().in("id", toDeleteEmployees);
@@ -301,7 +321,7 @@ export async function savePayrollData(
   const entryIds = new Set(data.payrollEntries.map((e) => e.id));
   if (data.payrollEntries.length > 0) {
     const entryRows = data.payrollEntries.map((e) => ({
-      ...payrollEntryToRow(e, user.id),
+      ...payrollEntryToRow(e, accountId),
       updated_at: now,
     }));
     const { error: entriesError } = await supabase
@@ -312,7 +332,7 @@ export async function savePayrollData(
   const { data: existingEntries } = await supabase
     .from("payroll_entries")
     .select("id")
-    .eq("user_id", user.id);
+    .eq("user_id", accountId);
   const toDeleteEntries = (existingEntries || []).filter((r) => !entryIds.has(r.id)).map((r) => r.id);
   if (toDeleteEntries.length > 0) {
     const { error: delEntriesError } = await supabase.from("payroll_entries").delete().in("id", toDeleteEntries);
