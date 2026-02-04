@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,70 +20,22 @@ import {
   roundTo5Rappen,
   validatePayrollEntry,
 } from "@/lib/utils/payroll-calculations";
-import { fillLohnausweisForm } from "@/lib/utils/lohnausweis-fill-form";
-import type { Employee, PayrollEntry } from "@/lib/data/schema";
-import { usePayrollData } from "@/lib/hooks/use-payroll-data";
+import { useYearly } from "@/lib/hooks/use-yearly";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { CheckCircle2, FileText } from "lucide-react";
 
 function YearlyPageContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { data, loading } = usePayrollData();
-  const currentYear = new Date().getFullYear();
-
-  // Jahr nur aus URL ableiten (eine Quelle der Wahrheit, kein Loop)
-  const yearFromUrl = searchParams.get("year");
-  const selectedYear = yearFromUrl ? parseInt(yearFromUrl) : currentYear;
-  const validYear = !isNaN(selectedYear) ? selectedYear : currentYear;
-
-  // Beim ersten Laden: fehlenden Jahr-Parameter in URL schreiben
-  const [hasInitialized, setHasInitialized] = useState(false);
-  const [fillingOfficial, setFillingOfficial] = useState(false);
-  /** Leeres ESTV-Lohnausweis-PDF (Formular 11) in public/ */
-  const LOHNAUSWEIS_TEMPLATE_URL = "/dbst-form-11lohna-rechts-dfi-de.pdf";
-
-  useEffect(() => {
-    if (hasInitialized) return;
-    setHasInitialized(true);
-    if (!yearFromUrl) {
-      router.replace(`/yearly?year=${currentYear}`, { scroll: false });
-    }
-  }, [yearFromUrl, currentYear, router, hasInitialized]);
-
-  const handleYearChange = (value: string) => {
-    const year = parseInt(value);
-    if (!isNaN(year)) {
-      router.replace(`/yearly?year=${year}`, { scroll: false });
-    }
-  };
-
-  const handleOfficialFormFill = async (employee: Employee, entries: PayrollEntry[]) => {
-    if (!data) return;
-    setFillingOfficial(true);
-    try {
-      const res = await fetch(LOHNAUSWEIS_TEMPLATE_URL);
-      if (!res.ok) throw new Error("Template nicht gefunden. Bitte lege das leere Lohnausweis-PDF unter public/dbst-form-11lohna-rechts-dfi-de.pdf ab.");
-      const bytes = await res.arrayBuffer();
-      const filled = await fillLohnausweisForm(bytes, {
-        year: validYear,
-        employee,
-        employer: data.employer,
-        entries,
-      });
-      const blob = new Blob([new Uint8Array(filled)], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Lohnausweis_${validYear}_${employee.lastName}_ESTV.pdf`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setFillingOfficial(false);
-    }
-  };
+  const {
+    data,
+    loading,
+    validYear,
+    years,
+    yearEntries,
+    entriesByEmployee,
+    handleYearChange,
+    handleOfficialFormFill,
+    fillingOfficial,
+  } = useYearly();
 
   if (loading) {
     return <LoadingSpinner />;
@@ -94,35 +45,9 @@ function YearlyPageContent() {
     return <div className="min-h-screen bg-background flex items-center justify-center">Keine Daten gefunden</div>;
   }
 
-  // Alle Jahre mit Abrechnungen finden, plus aktuelles und ausgewähltes Jahr
-  const years = Array.from(
-    new Set([
-      ...data.payrollEntries.map((e) => e.period.year),
-      currentYear,
-      validYear,
-    ])
-  ).sort((a, b) => b - a);
-
-  // Abrechnungen für das ausgewählte Jahr
-  const yearEntries = data.payrollEntries.filter(
-    (e) => e.period.year === validYear
-  );
-
-  // Gruppiert nach Person
-  const entriesByEmployee = yearEntries.reduce(
-    (acc, entry) => {
-      if (!acc[entry.employeeId]) {
-        acc[entry.employeeId] = [];
-      }
-      acc[entry.employeeId].push(entry);
-      return acc;
-    },
-    {} as Record<string, PayrollEntry[]>
-  );
-
   return (
     <div className="bg-background">
-      <main className="container mx-auto max-w-6xl px-6 py-16 md:px-8 lg:px-12">
+      <main className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 md:px-8 lg:px-12">
         {/* Header */}
         <section className="mb-16">
           <div className="inline-flex items-center gap-3 rounded-full border border-accent/30 bg-accent/5 px-5 py-2 mb-8">
@@ -289,7 +214,98 @@ function YearlyPageContent() {
                         <h3 className="mb-4 text-lg font-semibold">
                           Lohnabrechnungen
                         </h3>
-                        <table className="w-full text-sm">
+
+                        {/* Mobile: Karten-Liste */}
+                        <div className="md:hidden space-y-3">
+                          {(() => {
+                            const sorted = [...entries].sort(
+                              (a, b) =>
+                                a.period.month - b.period.month ||
+                                a.period.year - b.period.year
+                            );
+                            return sorted.map((entry) => {
+                              const e0n = getEffectiveWithholdingTaxE0N(entry, employee);
+                              const deductions = roundTo5Rappen(entry.totalDeductions + e0n);
+                              const net = roundTo5Rappen(entry.netWage - e0n);
+                              return (
+                                <div
+                                  key={entry.id}
+                                  className="rounded-lg border border-border bg-card p-4 space-y-2"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-medium">
+                                      {getMonthName(entry.period.month)} {entry.period.year}
+                                    </span>
+                                    {entry.paid ? (
+                                      <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-700">
+                                        <CheckCircle2 className="size-3" />
+                                        Bezahlt
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                                    <span className="text-muted-foreground">Stunden</span>
+                                    <span className="font-mono text-right">{Number(entry.hours).toFixed(1)}h</span>
+                                    <span className="text-muted-foreground">Bruttolohn</span>
+                                    <span className="font-mono text-right">{formatCurrency(entry.grossWage)}</span>
+                                    <span className="text-muted-foreground">Abzüge</span>
+                                    <span className="font-mono text-right text-muted-foreground">{formatCurrencyDeduction(deductions)}</span>
+                                    <span className="text-muted-foreground">Nettolohn</span>
+                                    <span className="font-mono text-right font-medium">{formatCurrency(net)}</span>
+                                  </div>
+                                  <div className="pt-2">
+                                    <Link href={`/payroll/${entry.id}`}>
+                                      <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                                        Anzeigen
+                                      </Button>
+                                    </Link>
+                                  </div>
+                                </div>
+                              );
+                            });
+                          })()}
+                          {/* Mobile: Total-Karte */}
+                          {entries.length > 0 && (
+                            <div className="rounded-lg border-2 border-border bg-muted/30 p-4 font-medium">
+                              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                                <span>Total Stunden</span>
+                                <span className="font-mono text-right">
+                                  {entries.reduce((s, e) => s + e.hours, 0).toFixed(1)}h
+                                </span>
+                                <span>Total Bruttolohn</span>
+                                <span className="font-mono text-right">
+                                  {formatCurrency(roundTo5Rappen(entries.reduce((s, e) => s + e.grossWage, 0)))}
+                                </span>
+                                <span>Total Abzüge</span>
+                                <span className="font-mono text-right">
+                                  {formatCurrencyDeduction(
+                                    roundTo5Rappen(
+                                      entries.reduce(
+                                        (s, e) => s + roundTo5Rappen(e.totalDeductions + getEffectiveWithholdingTaxE0N(e, employee)),
+                                        0
+                                      )
+                                    )
+                                  )}
+                                </span>
+                                <span>Total Nettolohn</span>
+                                <span className="font-mono text-right">
+                                  {formatCurrency(
+                                    roundTo5Rappen(
+                                      entries.reduce(
+                                        (s, e) => s + roundTo5Rappen(e.netWage - getEffectiveWithholdingTaxE0N(e, employee)),
+                                        0
+                                      )
+                                    )
+                                  )}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Desktop: Tabelle */}
+                        <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-sm min-w-[600px]">
                           <thead>
                             <tr className="border-b border-border text-left text-muted-foreground">
                               <th className="pb-2 font-medium">Monat</th>
@@ -392,6 +408,7 @@ function YearlyPageContent() {
                             })()}
                           </tfoot>
                         </table>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

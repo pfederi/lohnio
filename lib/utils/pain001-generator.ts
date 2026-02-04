@@ -134,24 +134,29 @@ ${creditorBIC ? `<BIC>${creditorBIC}</BIC>` : `<Othr><Id>NOTPROVIDED</Id></Othr>
 };
 
 /**
- * Lädt eine PAIN.001 XML-Datei herunter
+ * Lädt eine PAIN.001 XML-Datei herunter.
+ * Optional: onBicWarning wird aufgerufen, wenn BIC fehlt; bei false wird abgebrochen.
  */
-export const downloadPain001XML = (
+export async function downloadPain001XML(
   payrollEntry: PayrollEntry,
   employee: Employee,
-  employer: Employer
-): void => {
+  employer: Employer,
+  onBicWarning?: (message: string) => Promise<boolean>
+): Promise<void> {
   try {
-    // Warnung wenn BIC fehlt
     if (!employee.bic || !employer.bic) {
-      const missing = [];
+      const missing: string[] = [];
       if (!employee.bic) missing.push("Arbeitnehmer");
       if (!employer.bic) missing.push("Arbeitgeber");
-      if (!confirm(`Warnung: BIC/SWIFT fehlt für ${missing.join(" und ")}. Die Datei könnte von Ihrer Bank abgelehnt werden. Trotzdem fortfahren?`)) {
+      const message = `BIC/SWIFT fehlt für ${missing.join(" und ")}. Die Datei könnte von Ihrer Bank abgelehnt werden. Trotzdem fortfahren?`;
+      if (onBicWarning) {
+        const ok = await onBicWarning(message);
+        if (!ok) return;
+      } else if (!confirm(message)) {
         return;
       }
     }
-    
+
     const xml = generatePain001XML(payrollEntry, employee, employer);
     
     // Debug: XML in Konsole ausgeben
@@ -174,7 +179,7 @@ export const downloadPain001XML = (
   } catch (error) {
     showError("Fehler beim Erstellen der Zahlungsdatei", error);
   }
-};
+}
 
 /**
  * Escaped XML-Sonderzeichen

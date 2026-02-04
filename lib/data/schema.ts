@@ -42,8 +42,20 @@ export interface Employee {
   quellensteuerE0NFrom?: string;
   /** Gültig bis (ISO-Datum YYYY-MM-DD), optional */
   quellensteuerE0NTo?: string;
+  /** Einmaliger Token für Stundeneingabe ohne Login (Link an Mitarbeiter senden). */
+  hoursSubmitToken?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Von Mitarbeitenden eingereichte Stundeneingabe (ohne Login). */
+export interface HourSubmission {
+  id: string;
+  employeeId: string;
+  period: { month: number; year: number };
+  hours: number;
+  weekendHours?: number;
+  submittedAt: string;
 }
 
 export interface PayrollEntry {

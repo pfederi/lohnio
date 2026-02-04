@@ -17,6 +17,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-accent-secondary: var(--accent-secondary);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --radius-sm: calc(var(--radius) - 4px);
@@ -31,7 +33,8 @@
   --background: #FAFAFA;
   --foreground: #0F172A;
   --muted: #F1F5F9;
-  --muted-foreground: #64748B;
+  /* WCAG AA: mind. 4.5:1 Kontrast auf Hintergrund – dunklerer Sekundärtext */
+  --muted-foreground: #475569;
   --accent: #0052FF;
   --accent-secondary: #4D7CFF;
   --accent-foreground: #FFFFFF;
@@ -40,6 +43,8 @@
   --ring: #0052FF;
   --card: #FFFFFF;
   --card-foreground: #0F172A;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
 }
 
 /* Dot Pattern Texture (for inverted sections) */
@@ -99,9 +104,16 @@
     @apply border-border;
   }
   
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* Platz für Scrollbar immer reservieren → kein Layout-Sprung beim Seitenwechsel */
+    scrollbar-gutter: stable;
+  }
+  
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans), system-ui, sans-serif;
+    padding-bottom: env(safe-area-inset-bottom, 0);
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -114,10 +126,18 @@
   
   /* WCAG: sichtbarer Fokus für Tastaturbedienung (nur bei :focus-visible, nicht bei Maus) */
   a:focus-visible,
-  button:focus-visible {
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+/* Mobile: Mindestabstand für Safe Area (Notch, Home-Indikator) */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
 /* Screen-reader-only: für Skip-Link und versteckte Beschriftungen */

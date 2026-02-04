@@ -76,6 +76,7 @@ lohnio/
 │   ├── employees/      # Mitarbeiterverwaltung
 │   ├── payroll/        # Lohnabrechnungen (Liste + Detail)
 │   ├── yearly/         # Jahresübersicht, Lohnausweis
+│   ├── stunden/        # Stundeneingabe durch Mitarbeitende (ohne Login)
 │   └── release-notes/
 ├── components/
 │   ├── layout/         # Nav, Footer
@@ -96,7 +97,9 @@ lohnio/
 
 - **Auth**: E-Mail/Passwort, Session per Cookies (SSR).
 - **Daten**: `employer`, `employees`, `payroll_entries` (mit RLS). Account-Members für geteiltes Konto.
-- **Migrationen**: SQL-Dateien in `supabase/migrations/` im Supabase SQL Editor ausführen.
+- **Migrationen**: SQL-Dateien in `supabase/migrations/` im Supabase SQL Editor ausführen. **Wichtig:** `get_my_account_id` (Migration `20260205000000_get_my_account_id.sql`) wird für Lohnabrechnungen und Stundeneingaben-Übersicht benötigt – ohne diese RPC liefert die API „Kein Konto“ und die Stundeneingaben werden nicht geladen.
+
+**Stundeneingabe ohne Login:** Mitarbeitende können ihre Stunden selbst eintragen, ohne sich anzumelden. Auf der Seite **Personen** bei jeder Person auf **Stunden-Link** klicken – der Link wird kopiert und kann per Nachricht/WhatsApp an die Person geschickt werden. Sie öffnet `/stunden?token=...`, trägt Monat, Jahr und Stunden ein und sendet ab. Dafür muss die Migration `supabase/migrations/20260204000000_hours_submit.sql` in Supabase ausgeführt werden (Spalte `hours_submit_token` in `employees`, Tabelle `hour_submissions`). Eingegangene Meldungen werden in der Card «Übersicht Stundeneingaben» auf der Seite **Lohnabrechnung erstellen** angezeigt und können übernommen werden. **Live-Updates:** Nach Ausführen von `supabase/migrations/20260206000000_hour_submissions_realtime.sql` erscheinen neue Stundeneingaben sofort auf der Lohnabrechnung-Seite (Supabase Realtime).
 
 Typen und Konstanten in `lib/data/schema.ts`.
 

@@ -1,6 +1,6 @@
 {
   "name": "lohnio",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "icon": "app/icon.svg",
   "engines": {
@@ -15,6 +15,7 @@
     "lohnausweis-felder": "tsx scripts/dump-lohnausweis-pdf-fields.ts"
   },
   "dependencies": {
+    "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-select": "^2.2.6",
     "@radix-ui/react-slot": "^1.2.4",

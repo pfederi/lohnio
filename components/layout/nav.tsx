@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, LogOut, Settings, Shield } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Settings, Shield, X } from "lucide-react";
 
 const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
 
@@ -22,6 +23,7 @@ export const Nav = () => {
   const router = useRouter();
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,9 +48,12 @@ export const Nav = () => {
       }
     };
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDropdownOpen(false);
+      if (event.key === "Escape") {
+        setDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
-    if (dropdownOpen) {
+    if (dropdownOpen || mobileMenuOpen) {
       document.addEventListener("click", handleClickOutside);
       document.addEventListener("keydown", handleEscape);
     }
@@ -56,10 +61,15 @@ export const Nav = () => {
       document.removeEventListener("click", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [dropdownOpen]);
+  }, [dropdownOpen, mobileMenuOpen]);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+  }, [mobileMenuOpen]);
 
   const handleSignOut = async () => {
     setDropdownOpen(false);
+    setMobileMenuOpen(false);
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
@@ -69,22 +79,87 @@ export const Nav = () => {
     }
   };
 
+  const closeMobile = () => setMobileMenuOpen(false);
+
   const signedIn = userEmail !== null;
+
+  const mobileMenuContent = signedIn && (
+    <>
+      <div className="flex flex-col gap-1">
+        {navigation.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.name}
+              href={item.href}
+              onClick={closeMobile}
+              className={cn(
+                "flex min-h-[48px] items-center rounded-lg px-4 text-base font-medium transition-colors touch-manipulation",
+                isActive
+                  ? "bg-accent/10 text-accent"
+                  : "text-foreground hover:bg-muted active:bg-muted"
+              )}
+              aria-current={isActive ? "page" : undefined}
+            >
+              {item.name}
+            </Link>
+          );
+        })}
+      </div>
+      <div className="my-2 border-t border-border" />
+      <div className="flex flex-col gap-1">
+        {ADMIN_EMAIL && userEmail === ADMIN_EMAIL && (
+          <Link
+            href="/admin"
+            onClick={closeMobile}
+            className="flex min-h-[48px] items-center gap-3 rounded-lg px-4 text-base font-medium text-foreground hover:bg-muted active:bg-muted touch-manipulation"
+          >
+            <Shield className="size-5 shrink-0" aria-hidden />
+            Admin
+          </Link>
+        )}
+        <Link
+          href="/settings"
+          onClick={closeMobile}
+          className="flex min-h-[48px] items-center gap-3 rounded-lg px-4 text-base font-medium text-foreground hover:bg-muted active:bg-muted touch-manipulation"
+        >
+          <Settings className="size-5 shrink-0" aria-hidden />
+          Einstellungen
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            closeMobile();
+            handleSignOut();
+          }}
+          className="flex min-h-[48px] w-full items-center gap-3 rounded-lg px-4 text-left text-base font-medium text-destructive hover:bg-destructive/10 active:bg-destructive/10 touch-manipulation"
+        >
+          <LogOut className="size-5 shrink-0" aria-hidden />
+          Abmelden
+        </button>
+      </div>
+      <p className="mt-4 truncate px-4 text-sm text-muted-foreground" title={userEmail ?? undefined}>
+        {userEmail}
+      </p>
+    </>
+  );
 
   return (
     <nav className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50" aria-label="Hauptnavigation">
-      <div className="container mx-auto max-w-6xl px-6 md:px-8 lg:px-12">
-        <div className="flex h-16 items-center justify-between gap-8">
-          <div className="flex items-center gap-8">
-            <Link
-              href="/"
-              className="font-display text-2xl font-normal tracking-tight text-foreground transition-colors hover:text-accent"
-              aria-label="Lohnio – Startseite"
-            >
-              Lohnio
-            </Link>
-            {signedIn && (
-              <div className="flex gap-1">
+      <div className="container mx-auto max-w-6xl px-4 sm:px-6 md:px-8 lg:px-12">
+        <div className="flex h-14 min-h-[44px] sm:h-16 items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="font-display text-xl sm:text-2xl font-normal tracking-tight text-foreground transition-colors hover:text-accent min-h-[44px] flex items-center"
+            aria-label="Lohnio – Startseite"
+          >
+            Lohnio
+          </Link>
+
+          {/* Desktop: Nav-Links + Profil-Dropdown */}
+          {signedIn && (
+            <>
+              <div className="hidden md:flex items-center gap-1">
                 {navigation.map((item) => {
                   const isActive = pathname === item.href;
                   return (
@@ -92,7 +167,7 @@ export const Nav = () => {
                       key={item.name}
                       href={item.href}
                       className={cn(
-                        "px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
+                        "px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 min-h-[44px] flex items-center",
                         isActive
                           ? "bg-accent/10 text-accent"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -104,66 +179,118 @@ export const Nav = () => {
                   );
                 })}
               </div>
-            )}
-          </div>
-          {signedIn && (
-            <div className="relative" ref={dropdownRef}>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setDropdownOpen((o) => !o)}
-                className="gap-2 text-muted-foreground hover:text-foreground min-w-0 max-w-[220px] sm:max-w-[280px]"
-                aria-expanded={dropdownOpen}
-                aria-haspopup="menu"
-                aria-label={`Profilmenü: ${userEmail ?? "eingeloggt"}. Menü öffnen`}
-                aria-controls="user-menu"
-                id="user-menu-button"
-              >
-                <span className="truncate">{userEmail}</span>
-                <ChevronDown className={cn("size-4 shrink-0", dropdownOpen && "rotate-180")} aria-hidden />
-              </Button>
-              {dropdownOpen && (
-                <div
-                  id="user-menu"
-                  className="absolute right-0 top-full mt-1 min-w-[180px] rounded-lg border border-border bg-white py-1 shadow-md"
-                  role="menu"
-                  aria-label="Profilmenü"
+              <div className="hidden md:block relative" ref={dropdownRef}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDropdownOpen((o) => !o)}
+                  className="gap-2 text-muted-foreground hover:text-foreground min-w-0 max-w-[220px] lg:max-w-[280px] min-h-[44px]"
+                  aria-expanded={dropdownOpen}
+                  aria-haspopup="menu"
+                  aria-label={`Profilmenü: ${userEmail ?? "eingeloggt"}. Menü öffnen`}
+                  aria-controls="user-menu"
+                  id="user-menu-button"
                 >
-                  {ADMIN_EMAIL && userEmail === ADMIN_EMAIL && (
+                  <span className="truncate">{userEmail}</span>
+                  <ChevronDown className={cn("size-4 shrink-0", dropdownOpen && "rotate-180")} aria-hidden />
+                </Button>
+                {dropdownOpen && (
+                  <div
+                    id="user-menu"
+                    className="absolute right-0 top-full mt-1 min-w-[180px] rounded-lg border border-border bg-white py-1 shadow-md"
+                    role="menu"
+                    aria-label="Profilmenü"
+                  >
+                    {ADMIN_EMAIL && userEmail === ADMIN_EMAIL && (
+                      <Link
+                        href="/admin"
+                        role="menuitem"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent min-h-[44px]"
+                        onClick={() => setDropdownOpen(false)}
+                      >
+                        <Shield className="size-4" />
+                        Admin
+                      </Link>
+                    )}
                     <Link
-                      href="/admin"
+                      href="/settings"
                       role="menuitem"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent"
+                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent min-h-[44px]"
                       onClick={() => setDropdownOpen(false)}
                     >
-                      <Shield className="size-4" />
-                      Admin
+                      <Settings className="size-4" />
+                      Einstellungen
                     </Link>
-                  )}
-                  <Link
-                    href="/settings"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    <Settings className="size-4" />
-                    Einstellungen
-                  </Link>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-destructive/10 hover:text-destructive"
-                    onClick={handleSignOut}
-                  >
-                    <LogOut className="size-4" />
-                    Abmelden
-                  </button>
-                </div>
-              )}
-            </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-destructive/10 hover:text-destructive min-h-[44px]"
+                      onClick={handleSignOut}
+                    >
+                      <LogOut className="size-4" />
+                      Abmelden
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Mobile: Hamburger */}
+          {signedIn && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden min-h-[44px] min-w-[44px] touch-manipulation"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? "Menü schließen" : "Menü öffnen"}
+            >
+              {mobileMenuOpen ? <X className="size-6" aria-hidden /> : <Menu className="size-6" aria-hidden />}
+            </Button>
           )}
         </div>
       </div>
+
+      {/* Mobile Menu Overlay – Portal in body, damit es immer sichtbar ist */}
+      {mobileMenuOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="md:hidden"
+            style={{
+              position: "fixed",
+              inset: 0,
+              top: "3.5rem",
+              zIndex: 9998,
+              pointerEvents: "auto",
+            }}
+            aria-modal="true"
+            role="dialog"
+            aria-label="Navigation"
+          >
+            <div
+              className="absolute inset-0"
+              style={{ background: "rgba(0,0,0,0.5)" }}
+              onClick={closeMobile}
+              aria-hidden
+            />
+            <div
+              className="absolute right-0 top-0 bottom-0 w-[min(320px,85vw)] max-w-full overflow-y-auto border-l shadow-2xl pb-safe"
+              style={{
+                background: "var(--card, #fff)",
+                color: "var(--card-foreground, #111)",
+                zIndex: 9999,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 py-6">
+                {mobileMenuContent}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </nav>
   );
 };

@@ -16,6 +16,8 @@ const buttonVariants = cva(
         ghost:
           "bg-transparent text-muted-foreground hover:text-foreground rounded-xl",
         link: "text-accent underline-offset-4 hover:underline",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl",
       },
       size: {
         default: "h-12 px-6 has-[>svg]:px-5",

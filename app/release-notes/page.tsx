@@ -14,6 +14,16 @@ export default function ReleaseNotesPage() {
       </p>
       <div className="prose prose-sm text-muted-foreground max-w-none">
         <section className="mb-8">
+          <h2 className="text-lg font-medium text-foreground mb-2">Version 1.1</h2>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><strong>Link zum Erfassen der Stunden</strong> – Du kannst pro Mitarbeiter einen persönlichen Link versenden (z. B. per Nachricht oder WhatsApp). Der Mitarbeiter öffnet den Link und trägt seine Stunden ein – ohne sich anmelden zu müssen.</li>
+            <li><strong>Stunden übernehmen</strong> – Beim Erstellen einer Lohnabrechnung siehst du die gemeldeten Stunden des gewählten Mitarbeitenden und kannst sie mit einem Klick in die Abrechnung übernehmen.</li>
+            <li><strong>Übersicht & Live-Updates</strong> – Die gemeldeten Einträge werden pro Monat/Jahr angezeigt. Neue Meldungen erscheinen sofort auf der Lohnabrechnung-Seite. Einzelne Einträge kannst du als Mitarbeiter in deiner Stundeneingabe-Liste löschen.</li>
+            <li><strong>Mobile Optimierung</strong> – Lohnio ist auf Smartphones und Tablets besser nutzbar (Layout, Bedienung, Lesbarkeit).</li>
+            <li><strong>Barrierefreiheit</strong> – Verbesserter Kontrast, Fokus und Bedienung für alle Nutzer (WCAG-orientiert).</li>
+          </ul>
+        </section>
+        <section className="mb-8">
           <h2 className="text-lg font-medium text-foreground mb-2">Version 1.0</h2>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Lohnabrechnungen</strong> – Erfasse Arbeitgeber und Mitarbeiter auf Stundenbasis, erstelle Lohnabrechnungen für Haushaltshilfen und Betreuungspersonen (AHV, ALV, Ferien, 13. Monatslohn).</li>

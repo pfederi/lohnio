@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,142 +13,96 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { saveData } from "@/lib/utils/data-storage";
-import { calculatePayroll, formatCurrency, formatCurrencyDeduction, getEffectiveWithholdingTaxE0N, getHolidayAllowancePercent, getMonthName, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
-import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
-import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
-import { usePayrollData } from "@/lib/hooks/use-payroll-data";
-import { showError, showSuccess } from "@/lib/utils/toast";
+import {
+  formatCurrency,
+  formatCurrencyDeduction,
+  getEffectiveWithholdingTaxE0N,
+  getHolidayAllowancePercent,
+  getMonthName,
+  roundTo5Rappen,
+} from "@/lib/utils/payroll-calculations";
+import { usePayrollForm } from "@/lib/hooks/use-payroll-form";
+import { useHourSubmissions } from "@/lib/hooks/use-hour-submissions";
+import { useConfirm } from "@/components/confirm-provider";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { CheckCircle2, Trash2 } from "lucide-react";
 
 export default function PayrollPage() {
   const router = useRouter();
-  const { data, setData, loading } = usePayrollData();
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
-  const [month, setMonth] = useState<number>(new Date().getMonth() + 1);
-  const [year, setYear] = useState<number>(new Date().getFullYear());
-  const [hours, setHours] = useState<string>("");
-  const [weekendZuschlag, setWeekendZuschlag] = useState(false);
-  const [weekendHours, setWeekendHours] = useState<string>("");
-  const [calculatedPayroll, setCalculatedPayroll] = useState<ReturnType<typeof calculatePayroll> | null>(null);
+  const { confirm } = useConfirm();
+  const { submissions: hourSubmissions, refetch: refetchHourSubmissions } = useHourSubmissions();
+  const form = usePayrollForm({
+    confirmOverwrite: () =>
+      confirm({
+        title: "Abrechnung überschreiben?",
+        description:
+          "Es existiert bereits eine Abrechnung für diesen Monat. Überschreiben?",
+        confirmLabel: "Überschreiben",
+      }),
+  });
+
+  const {
+    data,
+    selectedEmployeeId,
+    setSelectedEmployeeId,
+    month,
+    setMonth,
+    year,
+    setYear,
+    hours,
+    setHours,
+    weekendZuschlag,
+    setWeekendZuschlag,
+    weekendHours,
+    setWeekendHours,
+    calculatedPayroll,
+    handleSave,
+    handleDelete,
+    selectedEmployee,
+    currentMonthEntries,
+    yearOptions,
+    singleEmployee,
+  } = form;
 
   useEffect(() => {
-    if (data && data.employees.length === 1) {
-      setSelectedEmployeeId(data.employees[0].id);
+    if (!form.loading && form.data) {
+      refetchHourSubmissions();
     }
-  }, [data]);
+  }, [form.loading, form.data, refetchHourSubmissions, selectedEmployeeId, month, year]);
 
   useEffect(() => {
-    if (selectedEmployeeId && hours && parseFloat(hours) > 0 && data) {
-      const employee = data.employees.find((e) => e.id === selectedEmployeeId);
-      if (employee) {
-        const yearEntries = month === 12
-          ? data.payrollEntries.filter(
-              (e) => e.employeeId === selectedEmployeeId && e.period.year === year
-            )
-          : undefined;
-        const wHours = weekendZuschlag && weekendHours ? parseFloat(weekendHours) : 0;
-        const payroll = calculatePayroll(employee, parseFloat(hours), month, year, yearEntries, wHours >= 0 ? wHours : 0);
-        setCalculatedPayroll(payroll);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && !form.loading && form.data) {
+        refetchHourSubmissions();
       }
-    } else {
-      setCalculatedPayroll(null);
-    }
-  }, [selectedEmployeeId, hours, month, year, data, weekendZuschlag, weekendHours]);
-
-  const handleSave = async () => {
-    if (!data || !selectedEmployeeId || !hours || !calculatedPayroll) return;
-
-    // Prüfen ob bereits eine Abrechnung für diesen Monat existiert
-    const existingEntry = data.payrollEntries.find(
-      (e) =>
-        e.employeeId === selectedEmployeeId &&
-        e.period.month === month &&
-        e.period.year === year
-    );
-
-    if (existingEntry) {
-      if (!confirm("Es existiert bereits eine Abrechnung für diesen Monat. Überschreiben?")) {
-        return;
-      }
-    }
-
-    const newEntry: PayrollEntry = {
-      id: existingEntry?.id || `payroll-${Date.now()}`,
-      employeeId: selectedEmployeeId,
-      period: {
-        month,
-        year,
-      },
-      ...calculatedPayroll,
-      paid: existingEntry?.paid || false,
-      paidAt: existingEntry?.paidAt,
-      createdAt: existingEntry?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [form.loading, form.data, refetchHourSubmissions]);
 
-    const updatedData: PayrollData = {
-      ...data,
-      payrollEntries: existingEntry
-        ? data.payrollEntries.map((e) => (e.id === existingEntry.id ? newEntry : e))
-        : [...data.payrollEntries, newEntry],
-    };
-
-    try {
-      await saveData(updatedData);
-      setData(updatedData);
-      showSuccess("Lohnabrechnung erstellt");
-      router.push(`/payroll/${newEntry.id}`);
-    } catch (error) {
-      showError("Fehler beim Speichern der Lohnabrechnung", error);
-    }
-  };
-
-  const handleLoadExisting = (entry: PayrollEntry) => {
-    setSelectedEmployeeId(entry.employeeId);
-    setMonth(entry.period.month);
-    setYear(entry.period.year);
-    setHours(entry.hours.toString());
-    setWeekendZuschlag((entry.weekendHours ?? 0) > 0);
-    setWeekendHours((entry.weekendHours ?? 0).toString());
-  };
-
-  const handleDelete = async (entry: PayrollEntry) => {
-    if (!data) return;
-    if (entry.paid) {
-      showError("Bezahlte Lohnabrechnungen können nicht gelöscht werden.");
-      return;
-    }
-    if (!confirm("Diese Lohnabrechnung wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.")) {
-      return;
-    }
-
-    const updatedData: PayrollData = {
-      ...data,
-      payrollEntries: data.payrollEntries.filter((e) => e.id !== entry.id),
-    };
-
-    try {
-      await saveData(updatedData);
-      setData(updatedData);
-      showSuccess("Lohnabrechnung gelöscht");
-    } catch (error) {
-      showError("Fehler beim Löschen", error);
-    }
-  };
-
-  if (loading || !data) {
+  if (form.loading || !form.data) {
     return <LoadingSpinner />;
   }
 
-  const selectedEmployee = data.employees.find((e) => e.id === selectedEmployeeId);
-  const currentYearEntries = data.payrollEntries.filter((e) => e.period.year === year);
-  const currentMonthEntries = currentYearEntries.filter((e) => e.period.month === month);
+  const matchingSubmission = selectedEmployeeId && hourSubmissions.find(
+    (s) =>
+      s.employeeId === selectedEmployeeId &&
+      s.period.month === month &&
+      s.period.year === year
+  );
+  /** Nur ausgewählter Mitarbeiter und ausgewählter Monat/Jahr. */
+  const submissionsForSelected =
+    selectedEmployeeId &&
+    hourSubmissions.filter(
+      (s) =>
+        s.employeeId === selectedEmployeeId &&
+        s.period.month === month &&
+        s.period.year === year
+    );
 
   return (
     <div className="bg-background">
-      <main className="container mx-auto max-w-6xl px-6 py-16 md:px-8 lg:px-12">
-        {/* Header */}
+      <main className="container mx-auto max-w-6xl px-8 py-10 sm:px-6 sm:py-16 md:px-8 lg:px-12">
         <section className="mb-16">
           <div className="inline-flex items-center gap-3 rounded-full border border-accent/30 bg-accent/5 px-5 py-2 mb-8">
             <span className="h-2 w-2 rounded-full bg-accent" />
@@ -161,10 +115,9 @@ export default function PayrollPage() {
           </h1>
         </section>
 
-        <div className="grid gap-12 lg:grid-cols-3">
-          {/* Formular */}
+        <div className="grid gap-0 lg:gap-12 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <Card className="mb-8">
+            <Card className="mb-6 lg:mb-8">
               <CardHeader>
                 <CardTitle className="text-2xl font-semibold">
                   Neue Lohnabrechnung
@@ -178,12 +131,12 @@ export default function PayrollPage() {
                   }}
                   className="space-y-6"
                 >
-                  {data.employees.length === 1 ? (
+                  {singleEmployee ? (
                     <div>
                       <Label htmlFor="employee">Person</Label>
                       <div className="mt-2 p-3 border border-border rounded-lg bg-muted/50">
                         <p className="text-sm font-medium">
-                          {data.employees[0].firstName} {data.employees[0].lastName}
+                          {data!.employees[0].firstName} {data!.employees[0].lastName}
                         </p>
                       </div>
                     </div>
@@ -199,7 +152,7 @@ export default function PayrollPage() {
                           <SelectValue placeholder="Person wählen" />
                         </SelectTrigger>
                         <SelectContent>
-                          {data.employees.map((employee) => (
+                          {data!.employees.map((employee) => (
                             <SelectItem key={employee.id} value={employee.id}>
                               {employee.firstName} {employee.lastName}
                             </SelectItem>
@@ -231,7 +184,6 @@ export default function PayrollPage() {
                         </SelectContent>
                       </Select>
                     </div>
-
                     <div>
                       <Label htmlFor="year">Jahr</Label>
                       <Select
@@ -243,35 +195,50 @@ export default function PayrollPage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {(() => {
-                            // Alle Jahre aus PayrollEntries extrahieren
-                            const years = data
-                              ? Array.from(
-                                  new Set(data.payrollEntries.map((e) => e.period.year))
-                                ).sort((a, b) => b - a)
-                              : [];
-                            // Aktuelles Jahr hinzufügen, falls nicht vorhanden
-                            const currentYear = new Date().getFullYear();
-                            if (!years.includes(currentYear)) {
-                              years.unshift(currentYear);
-                            }
-                            // Mindestens 5 Jahre zurück und 2 Jahre voraus
-                            const minYear = Math.min(...years, currentYear - 5);
-                            const maxYear = Math.max(...years, currentYear + 1);
-                            const allYears = Array.from(
-                              { length: maxYear - minYear + 1 },
-                              (_, i) => minYear + i
-                            ).reverse();
-                            return allYears.map((y) => (
-                              <SelectItem key={y} value={y.toString()}>
-                                {y}
-                              </SelectItem>
-                            ));
-                          })()}
+                          {yearOptions.map((y) => (
+                            <SelectItem key={y} value={y.toString()}>
+                              {y}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
+
+                  {matchingSubmission && (
+                    <div className="rounded-lg border border-accent/30 bg-accent/5 p-4">
+                      <p className="text-sm font-medium text-foreground">
+                        Von Mitarbeiter gemeldet (kumuliert): {matchingSubmission.totalHours} h
+                        {matchingSubmission.totalWeekendHours > 0 &&
+                          `, davon ${matchingSubmission.totalWeekendHours} h Wochenendstunden`}
+                        {matchingSubmission.submissionCount > 1 &&
+                          ` (${matchingSubmission.submissionCount} Meldungen)`}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Zuletzt gemeldet am{" "}
+                        {new Date(matchingSubmission.lastSubmittedAt).toLocaleDateString("de-CH")}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="mt-3"
+                        onClick={() => {
+                          setHours(String(matchingSubmission.totalHours));
+                          const wh = matchingSubmission.totalWeekendHours;
+                          if (wh > 0) {
+                            setWeekendZuschlag(true);
+                            setWeekendHours(String(wh));
+                          } else {
+                            setWeekendZuschlag(false);
+                            setWeekendHours("");
+                          }
+                        }}
+                      >
+                        Kumulierte Stunden übernehmen
+                      </Button>
+                    </div>
+                  )}
 
                   <div>
                     <Label htmlFor="hours">Anzahl Stunden</Label>
@@ -293,7 +260,7 @@ export default function PayrollPage() {
                       checked={weekendZuschlag}
                       onChange={(e) => {
                         setWeekendZuschlag(e.target.checked);
-                        if (!e.target.checked) setWeekendHours("");
+                        if (!e.target.checked) form.setWeekendHours("");
                       }}
                       className="-mt-1 h-4 w-4 shrink-0 rounded border-border accent-accent"
                     />
@@ -310,7 +277,7 @@ export default function PayrollPage() {
                         step="0.1"
                         min="0"
                         value={weekendHours}
-                        onChange={(e) => setWeekendHours(e.target.value)}
+                        onChange={(e) => form.setWeekendHours(e.target.value)}
                         placeholder="z.B. 3"
                         className="mt-2 max-w-[12rem]"
                       />
@@ -325,14 +292,15 @@ export default function PayrollPage() {
                     </div>
                   )}
 
-                  <div className="flex gap-4">
-                    <Button type="submit" disabled={!calculatedPayroll}>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+                    <Button type="submit" disabled={!calculatedPayroll} className="w-full sm:w-auto">
                       Lohnabrechnung speichern
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => router.push("/")}
+                      className="w-full sm:w-auto"
                     >
                       Abbrechen
                     </Button>
@@ -341,7 +309,6 @@ export default function PayrollPage() {
               </CardContent>
             </Card>
 
-            {/* Berechnung Vorschau */}
             {calculatedPayroll && selectedEmployee && (
               <Card>
                 <CardHeader>
@@ -392,23 +359,17 @@ export default function PayrollPage() {
                     <div className="flex justify-between border-t-2 border-border pt-4 text-xl font-medium">
                       <span>Nettolohn</span>
                       <span className="font-mono">
-                        {(() => {
-                          const emp = data?.employees.find((e) => e.id === selectedEmployeeId);
-                          const e0n = emp
-                            ? getEffectiveWithholdingTaxE0N(
-                                {
-                                  period: { month, year },
-                                  grossWage: calculatedPayroll.grossWage,
-                                },
-                                emp
-                              )
-                            : 0;
-                          return formatCurrency(
-                            roundTo5Rappen(
-                              calculatedPayroll.netWage - e0n
-                            )
-                          );
-                        })()}
+                        {formatCurrency(
+                          roundTo5Rappen(
+                            calculatedPayroll.netWage -
+                              (selectedEmployee
+                                ? getEffectiveWithholdingTaxE0N(
+                                    { period: { month, year }, grossWage: calculatedPayroll.grossWage },
+                                    selectedEmployee
+                                  )
+                                : 0)
+                          )
+                        )}
                       </span>
                     </div>
                   </div>
@@ -417,8 +378,65 @@ export default function PayrollPage() {
             )}
           </div>
 
-          {/* Bestehende Abrechnungen */}
-          <div>
+          <div className="space-y-6">
+            {selectedEmployeeId &&
+              submissionsForSelected &&
+              submissionsForSelected.length > 0 && (
+              <Card className="gap-2">
+                <CardHeader className="pb-0">
+                  <CardTitle className="text-xl font-semibold">
+                    Übersicht Stundeneingaben
+                  </CardTitle>
+                  <p className="text-sm text-muted-foreground">
+                    {selectedEmployee
+                      ? `Stundeneingaben von ${selectedEmployee.firstName} ${selectedEmployee.lastName} für ${getMonthName(month)} ${year}.`
+                      : null}
+                  </p>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  {submissionsForSelected.map((s) => (
+                    <div key={s.id} className="space-y-3 text-sm">
+                      <ul className="list-none space-y-2 border-t border-border pt-3 text-muted-foreground">
+                        {(Array.isArray(s.entries) ? s.entries : []).map((e, i) => (
+                          <li key={i}>
+                            Gemeldet am{" "}
+                            {new Date(e.submittedAt).toLocaleDateString("de-CH", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })}
+                            : {e.hours} h
+                            {e.weekendHours > 0 && `, ${e.weekendHours} h Wochenende`}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-xs text-muted-foreground">
+                        Total: {s.totalHours} h
+                        {s.totalWeekendHours > 0 && `, davon ${s.totalWeekendHours} h Wochenende`}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setHours(String(s.totalHours));
+                          const wh = s.totalWeekendHours;
+                          if (wh > 0) {
+                            setWeekendZuschlag(true);
+                            setWeekendHours(String(wh));
+                          } else {
+                            setWeekendZuschlag(false);
+                            setWeekendHours("");
+                          }
+                        }}
+                      >
+                        Stunden übernehmen
+                      </Button>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
             <Card className="gap-2">
               <CardHeader className="pb-0">
                 <CardTitle className="text-xl font-semibold">
@@ -433,7 +451,7 @@ export default function PayrollPage() {
                 ) : (
                   <div className="space-y-1">
                     {currentMonthEntries.map((entry) => {
-                      const employee = data.employees.find((e) => e.id === entry.employeeId);
+                      const employee = data!.employees.find((e) => e.id === entry.employeeId);
                       const netPayroll =
                         employee != null
                           ? roundTo5Rappen(
@@ -470,7 +488,16 @@ export default function PayrollPage() {
                                 variant="outline"
                                 size="sm"
                                 className="text-destructive hover:text-destructive"
-                                onClick={() => handleDelete(entry)}
+                                onClick={async () => {
+                                  const ok = await confirm({
+                                    title: "Lohnabrechnung löschen?",
+                                    description:
+                                      "Diese Lohnabrechnung wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.",
+                                    variant: "destructive",
+                                    confirmLabel: "Löschen",
+                                  });
+                                  if (ok) handleDelete(entry);
+                                }}
                               >
                                 <Trash2 className="size-4" />
                                 Löschen

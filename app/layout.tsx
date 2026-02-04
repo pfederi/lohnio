@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Calistoga, Source_Sans_3, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { Nav } from "@/components/layout/nav";
-import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/sonner";
+import { ConditionalLayout } from "@/components/layout/conditional-layout";
 
 export const viewport: Viewport = {
   themeColor: "#0052FF",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
 };
 
 const calistoga = Calistoga({
@@ -54,17 +57,7 @@ export default function RootLayout({
       <body
         className={`${calistoga.variable} ${sourceSans3.variable} ${jetbrainsMono.variable} flex min-h-screen flex-col antialiased`}
       >
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-white"
-        >
-          Zum Inhalt springen
-        </a>
-        <Nav />
-        <main id="main-content" className="flex-1" tabIndex={-1}>
-          {children}
-        </main>
-        <Footer />
+        <ConditionalLayout>{children}</ConditionalLayout>
         <Toaster />
       </body>
     </html>

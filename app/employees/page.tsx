@@ -12,113 +12,73 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { loadData, saveData } from "@/lib/utils/data-storage";
-import type { Employee, Employer, PayrollData } from "@/lib/data/schema";
-import { Trash2, Edit2, Plus } from "lucide-react";
+import type { Employee } from "@/lib/data/schema";
+import { Trash2, Edit2, Plus, Link2 } from "lucide-react";
 import { SWISS_CANTONS } from "@/lib/constants/swiss-cantons";
-import { usePayrollData } from "@/lib/hooks/use-payroll-data";
-import { extractEmployerFromFormData, extractEmployeeFromFormData } from "@/lib/utils/form-helpers";
+import { useEmployees } from "@/lib/hooks/use-employees";
 import { getHolidayAllowancePercent } from "@/lib/utils/payroll-calculations";
-import { showError, showSuccess } from "@/lib/utils/toast";
+import { showSuccess, showError } from "@/lib/utils/toast";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { EmployeeDeleteDialog } from "@/components/employee-delete-dialog";
 
 export default function EmployeesPage() {
-  const { data, setData, loading } = usePayrollData();
-  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
-  const [editingEmployer, setEditingEmployer] = useState(false);
-  const [showEmployeeForm, setShowEmployeeForm] = useState(false);
+  const {
+    data,
+    loading,
+    editingEmployee,
+    setEditingEmployee,
+    editingEmployer,
+    setEditingEmployer,
+    showEmployeeForm,
+    setShowEmployeeForm,
+    handleSaveEmployer,
+    handleSaveEmployee,
+    handleDeleteEmployee,
+    handleEditEmployee,
+    handleNewEmployee,
+  } = useEmployees();
 
-  const handleSaveEmployer = async (formData: FormData) => {
-    if (!data) return;
+  const [hoursLinkLoading, setHoursLinkLoading] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-    const updatedData: PayrollData = {
-      ...data,
-      employer: extractEmployerFromFormData(formData, data.employer.id),
-    };
-
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     try {
-      await saveData(updatedData);
-      setData(updatedData);
-      setEditingEmployer(false);
-      showSuccess("Arbeitgeber-Daten gespeichert");
-    } catch (error) {
-      showError("Fehler beim Speichern der Daten", error);
+      const deleted = await handleDeleteEmployee(deleteTarget.id);
+      if (deleted) {
+        setDeleteTarget(null);
+        setShowEmployeeForm(false);
+        setEditingEmployee(null);
+      }
+    } finally {
+      setIsDeleting(false);
     }
   };
 
-  const handleSaveEmployee = async (formData: FormData) => {
-    if (!data) return;
-
-    const employeeData = extractEmployeeFromFormData(formData);
-
-    let updatedData: PayrollData;
-
-    if (editingEmployee) {
-      // Bearbeiten
-      updatedData = {
-        ...data,
-        employees: data.employees.map((emp) =>
-          emp.id === editingEmployee.id
-            ? {
-                ...emp,
-                ...employeeData,
-                updatedAt: new Date().toISOString(),
-              }
-            : emp
-        ),
-      };
-    } else {
-      // Neu hinzufügen
-      const newEmployee: Employee = {
-        ...employeeData,
-        id: `employee-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      updatedData = {
-        ...data,
-        employees: [...data.employees, newEmployee],
-      };
-    }
-
+  const handleCopyHoursLink = async (employeeId: string) => {
+    setHoursLinkLoading(employeeId);
     try {
-      await saveData(updatedData);
-      setData(updatedData);
-      setEditingEmployee(null);
-      setShowEmployeeForm(false);
-      showSuccess(editingEmployee ? "Person aktualisiert" : "Person hinzugefügt");
-    } catch (error) {
-      showError("Fehler beim Speichern der Person", error);
+      const res = await fetch("/api/employees/hours-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ employeeId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(data.error || "Link konnte nicht erstellt werden");
+        return;
+      }
+      if (data.link) {
+        await navigator.clipboard.writeText(data.link);
+        showSuccess("Link kopiert. An die Person senden – sie kann damit ohne Login ihre Stunden eintragen.");
+      }
+    } catch {
+      showError("Fehler beim Erstellen des Links");
+    } finally {
+      setHoursLinkLoading(null);
     }
-  };
-
-  const handleDeleteEmployee = async (id: string) => {
-    if (!data) return;
-    if (!confirm("Möchten Sie diese Person wirklich löschen?")) return;
-
-    const updatedData: PayrollData = {
-      ...data,
-      employees: data.employees.filter((emp) => emp.id !== id),
-      payrollEntries: data.payrollEntries.filter((entry) => entry.employeeId !== id),
-    };
-
-    try {
-      await saveData(updatedData);
-      setData(updatedData);
-      showSuccess("Person gelöscht");
-    } catch (error) {
-      showError("Fehler beim Löschen der Person", error);
-    }
-  };
-
-  const handleEditEmployee = (employee: Employee) => {
-    setEditingEmployee(employee);
-    setShowEmployeeForm(true);
-  };
-
-  const handleNewEmployee = () => {
-    setEditingEmployee(null);
-    setShowEmployeeForm(true);
   };
 
   if (loading || !data) {
@@ -127,7 +87,7 @@ export default function EmployeesPage() {
 
   return (
     <div className="bg-background">
-      <main className="container mx-auto max-w-6xl px-6 py-16 md:px-8 lg:px-12">
+      <main className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 md:px-8 lg:px-12">
         {/* Header */}
         <section className="mb-16">
           <div className="inline-flex items-center gap-3 rounded-full border border-accent/30 bg-accent/5 px-5 py-2 mb-8">
@@ -151,7 +111,7 @@ export default function EmployeesPage() {
                 </CardTitle>
                 {!editingEmployer && (
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setEditingEmployer(true)}
                   >
@@ -544,7 +504,7 @@ export default function EmployeesPage() {
                     </div>
                   </div>
                   
-                  <div className="flex gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
                     <Button type="submit">Speichern</Button>
                     <Button
                       type="button"
@@ -556,6 +516,17 @@ export default function EmployeesPage() {
                     >
                       Abbrechen
                     </Button>
+                    {editingEmployee && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="ml-auto text-destructive hover:text-destructive"
+                        onClick={() => setDeleteTarget(editingEmployee)}
+                      >
+                        <Trash2 className="size-4 shrink-0 mr-1" />
+                        Löschen
+                      </Button>
+                    )}
                   </div>
                 </form>
               </CardContent>
@@ -574,8 +545,8 @@ export default function EmployeesPage() {
             <div className="grid gap-6 md:grid-cols-2">
               {data.employees.map((employee) => (
                 <Card key={employee.id}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
+                  <CardHeader className="pr-4">
+                    <div className="flex items-start justify-between gap-3">
                       <div>
                         <CardTitle className="text-xl font-semibold">
                           {employee.firstName} {employee.lastName}
@@ -602,20 +573,26 @@ export default function EmployeesPage() {
                           </p>
                         )}
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col gap-2 w-full min-w-[10rem] sm:w-auto sm:min-w-0">
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          onClick={() => handleEditEmployee(employee)}
+                          className="w-full gap-1 justify-center"
+                          disabled={hoursLinkLoading === employee.id}
+                          onClick={() => handleCopyHoursLink(employee.id)}
+                          title="Link für Stundeneingabe (ohne Login) kopieren"
                         >
-                          <Edit2 className="size-4" />
+                          <Link2 className="size-4 shrink-0" />
+                          {hoursLinkLoading === employee.id ? "…" : "Stunden-Link"}
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
-                          onClick={() => handleDeleteEmployee(employee.id)}
+                          className="w-full gap-1 justify-center"
+                          onClick={() => handleEditEmployee(employee)}
                         >
-                          <Trash2 className="size-4" />
+                          <Edit2 className="size-4 shrink-0" />
+                          Bearbeiten
                         </Button>
                       </div>
                     </div>
@@ -625,6 +602,14 @@ export default function EmployeesPage() {
             </div>
           )}
         </section>
+
+        <EmployeeDeleteDialog
+          employee={deleteTarget}
+          open={!!deleteTarget}
+          onOpenChange={(open) => !open && setDeleteTarget(null)}
+          onConfirm={handleConfirmDelete}
+          isDeleting={isDeleting}
+        />
       </main>
     </div>
   );

@@ -40,6 +40,7 @@ type EmployeeRow = {
   quellensteuer_e0n: boolean | null;
   quellensteuer_e0n_from: string | null;
   quellensteuer_e0n_to: string | null;
+  hours_submit_token: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -109,6 +110,7 @@ function rowToEmployee(r: EmployeeRow): Employee {
     quellensteuerE0N: r.quellensteuer_e0n ?? undefined,
     quellensteuerE0NFrom: r.quellensteuer_e0n_from ?? undefined,
     quellensteuerE0NTo: r.quellensteuer_e0n_to ?? undefined,
+    hoursSubmitToken: r.hours_submit_token ?? undefined,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -188,6 +190,7 @@ function employeeToRow(
     quellensteuer_e0n: emp.quellensteuerE0N ?? null,
     quellensteuer_e0n_from: emp.quellensteuerE0NFrom ?? null,
     quellensteuer_e0n_to: emp.quellensteuerE0NTo ?? null,
+    hours_submit_token: emp.hoursSubmitToken ?? null,
   };
 }
 
@@ -227,7 +230,8 @@ export async function getAccountId(supabase: SupabaseClient): Promise<string | n
     console.error("get_my_account_id error:", error);
     return null;
   }
-  return data ?? null;
+  if (data == null) return null;
+  return String(data).trim() || null;
 }
 
 export async function fetchPayrollData(
