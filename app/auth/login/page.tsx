@@ -85,6 +85,13 @@ function LoginForm() {
                 </p>
               </div>
             </div>
+            <div className="pt-2">
+              <div className="rounded-lg border border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950/30 p-3">
+                <p className="text-xs text-orange-800 dark:text-orange-200 leading-relaxed">
+                  <strong className="text-orange-900 dark:text-orange-100">Hinweis:</strong> Dies ist ein privates Projekt in Entwicklung. Beta-Tester sind herzlich willkommen – Nutzung ohne Gewähr.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -129,6 +136,13 @@ function LoginForm() {
               </div>
               <p>
                 <strong className="text-foreground">Konto teilen</strong> – Lade eine weitere Person ein (z. B. Partner/in) für gemeinsamen Zugriff
+              </p>
+            </div>
+          </div>
+          <div className="pt-4">
+            <div className="rounded-lg border border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950/30 p-4">
+              <p className="text-sm text-orange-800 dark:text-orange-200 leading-relaxed">
+                <strong className="text-orange-900 dark:text-orange-100">Hinweis:</strong> Dies ist ein privates Projekt in Entwicklung. Beta-Tester sind herzlich willkommen – Nutzung ohne Gewähr.
               </p>
             </div>
           </div>
