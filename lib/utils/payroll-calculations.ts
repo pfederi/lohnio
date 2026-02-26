@@ -1,4 +1,4 @@
-import { DEFAULT_HOLIDAY_ALLOWANCE_PERCENT, PAYROLL_RATES } from "@/lib/data/schema";
+import { DEFAULT_HOLIDAY_ALLOWANCE_PERCENT, PAYROLL_RATES, type PayrollCustomEntry } from "@/lib/data/schema";
 import type { Employee, PayrollEntry } from "@/lib/data/schema";
 
 /** Wochenendzuschlag: 50 % auf die Wochenendstunden */
@@ -46,11 +46,12 @@ export function isEmployeeE0NInPeriod(
 /**
  * Berechnet die Lohnabrechnung basierend auf Stunden und Stundenlohn
  * @param employee - Der Mitarbeiter
- * @param hours - Anzahl Stunden
+ * @param hours - Anzahl Arbeitsstunden (vergütet)
  * @param month - Monat (1-12), optional für 13. Monatslohn im Dezember
  * @param year - Jahr (für E0N-Zeitraum und 13. Monatslohn)
  * @param yearEntries - Alle PayrollEntries des Jahres (optional, für 13. Monatslohn)
  * @param weekendHours - Am Wochenende geleistete Stunden (optional, 50 % Zuschlag)
+ * @param customEntries - Zusätzliche Einträge (z. B. Krankheit) – vergütete werden zum Arbeitslohn addiert
  */
 export const calculatePayroll = (
   employee: Employee,
@@ -58,13 +59,20 @@ export const calculatePayroll = (
   month?: number,
   year?: number,
   yearEntries?: PayrollEntry[],
-  weekendHours: number = 0
+  weekendHours: number = 0,
+  customEntries: PayrollCustomEntry[] = []
 ): Omit<PayrollEntry, "id" | "employeeId" | "period" | "createdAt" | "updatedAt"> => {
   const payrollYear = year ?? new Date().getFullYear();
   const hourlyWage = employee.hourlyWage;
 
-  // Arbeitslohn
-  const workingWage = hourlyWage * hours;
+  // Vergütete Zusatzstunden (z. B. Krankheit vergütet)
+  const paidCustomHours = customEntries
+    .filter((e) => e.paid && e.hours > 0)
+    .reduce((sum, e) => sum + e.hours, 0);
+  const totalPaidHours = hours + paidCustomHours;
+
+  // Arbeitslohn (Arbeitsstunden + vergütete Zusatzstunden)
+  const workingWage = hourlyWage * totalPaidHours;
 
   // Ferienzuschlag (pro MA konfigurierbar, Standard 8.33 %)
   const holidayRate =
@@ -117,8 +125,9 @@ export const calculatePayroll = (
     applyE0N ? roundTo5Rappen(grossWage * WITHHOLDING_TAX_E0N_RATE) : undefined;
 
   return {
-    hours,
+    hours, // Arbeitsstunden (Basis) – vergütete Zusatzeinträge sind in customEntries
     ...(weekendHours > 0 && { weekendHours }),
+    ...(customEntries.length > 0 && { customEntries }),
     workingWage: Math.round(workingWage * 100) / 100,
     holidayAllowance: Math.round(holidayAllowance * 100) / 100,
     ...(weekendAllowance > 0 && { weekendAllowance }),

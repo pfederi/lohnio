@@ -7,7 +7,7 @@ import {
   getEffectiveWithholdingTaxE0N,
   roundTo5Rappen,
 } from "@/lib/utils/payroll-calculations";
-import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
+import type { PayrollData, PayrollEntry, PayrollCustomEntry } from "@/lib/data/schema";
 import { saveData } from "@/lib/utils/data-storage";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
 import { showError, showSuccess } from "@/lib/utils/toast";
@@ -26,6 +26,7 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
   const [isEditing, setIsEditing] = useState(false);
   const [editHours, setEditHours] = useState("");
   const [editWeekendHours, setEditWeekendHours] = useState("");
+  const [editCustomEntries, setEditCustomEntries] = useState<PayrollCustomEntry[]>([]);
   const [previewPayroll, setPreviewPayroll] = useState<ReturnType<typeof calculatePayroll> | null>(null);
 
   useEffect(() => {
@@ -35,6 +36,7 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
         setPayrollEntry(entry);
         setEditHours(entry.hours.toString());
         setEditWeekendHours((entry.weekendHours ?? 0).toString());
+        setEditCustomEntries(entry.customEntries ?? []);
         setPreviewPayroll(null);
       }
     }
@@ -63,16 +65,18 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
         : undefined;
     const wHours = parseFloat(editWeekendHours);
     const weekendHoursVal = !isNaN(wHours) && wHours > 0 ? wHours : 0;
+    const validEntries = editCustomEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const calculated = calculatePayroll(
       employee,
       newHours,
       payrollEntry.period.month,
       payrollEntry.period.year,
       yearEntries,
-      weekendHoursVal
+      weekendHoursVal,
+      validEntries
     );
     setPreviewPayroll(calculated);
-  }, [isEditing, editHours, editWeekendHours, data, payrollEntry]);
+  }, [isEditing, editHours, editWeekendHours, editCustomEntries, data, payrollEntry]);
 
   const handleGeneratePDF = () => {
     if (!data || !payrollEntry) return;
@@ -165,9 +169,11 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
       yearEntries,
       weekendHoursVal
     );
+    const validEntries = editCustomEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const updatedEntry: PayrollEntry = {
       ...payrollEntry,
       ...calculatedPayroll,
+      customEntries: validEntries.length > 0 ? validEntries : undefined,
       updatedAt: new Date().toISOString(),
     };
     const updatedData: PayrollData = {
@@ -188,7 +194,11 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
   };
 
   const handleCancelEdit = () => {
-    if (payrollEntry) setEditHours(payrollEntry.hours.toString());
+    if (payrollEntry) {
+      setEditHours(payrollEntry.hours.toString());
+      setEditWeekendHours((payrollEntry.weekendHours ?? 0).toString());
+      setEditCustomEntries(payrollEntry.customEntries ?? []);
+    }
     setIsEditing(false);
   };
 
@@ -222,6 +232,8 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
     setEditHours,
     editWeekendHours,
     setEditWeekendHours,
+    editCustomEntries,
+    setEditCustomEntries,
     previewPayroll,
     displayPayroll,
     displayHours,

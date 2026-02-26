@@ -48,6 +48,14 @@ export interface Employee {
   updatedAt: string;
 }
 
+/** Zusätzlicher Eintrag auf der Lohnabrechnung (z. B. Krankheit, Ferien) – Label, Stunden, ob vergütet. */
+export interface PayrollCustomEntry {
+  id: string;
+  label: string; // z. B. "Krankheit vergütet", "Krankheit nicht vergütet"
+  hours: number;
+  paid: boolean; // true = vergütet (Stunden × Stundenlohn), false = nur Dokumentation
+}
+
 /** Von Mitarbeitenden eingereichte Stundeneingabe (ohne Login). */
 export interface HourSubmission {
   id: string;
@@ -67,6 +75,8 @@ export interface PayrollEntry {
   };
   hours: number; // Anzahl geleistete Stunden
   weekendHours?: number; // Am Wochenende geleistete Stunden (Ausnahme)
+  /** Zusätzliche Einträge (z. B. Krankheit vergütet/nicht vergütet, Ferien) – frei wählbarer Text + Stunden + ob vergütet */
+  customEntries?: PayrollCustomEntry[];
   // Berechnungen
   workingWage: number; // Arbeitslohn (Stundenlohn × Stunden)
   holidayAllowance: number; // Ferienzuschlag 8.33%

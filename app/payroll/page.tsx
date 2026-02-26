@@ -25,7 +25,7 @@ import { usePayrollForm } from "@/lib/hooks/use-payroll-form";
 import { useHourSubmissions } from "@/lib/hooks/use-hour-submissions";
 import { useConfirm } from "@/components/confirm-provider";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { CheckCircle2, Trash2 } from "lucide-react";
+import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 
 export default function PayrollPage() {
   const router = useRouter();
@@ -55,6 +55,8 @@ export default function PayrollPage() {
     setWeekendZuschlag,
     weekendHours,
     setWeekendHours,
+    customEntries,
+    setCustomEntries,
     calculatedPayroll,
     handleSave,
     handleDelete,
@@ -283,6 +285,125 @@ export default function PayrollPage() {
                       />
                     </div>
                   )}
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <Label>Zusätzliche Einträge (optional)</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setCustomEntries((prev) => [
+                            ...prev,
+                            {
+                              id: crypto.randomUUID(),
+                              label: "",
+                              hours: 0,
+                              paid: false,
+                            },
+                          ])
+                        }
+                      >
+                        <Plus className="size-4" />
+                        Eintrag hinzufügen
+                      </Button>
+                    </div>
+                    <p className="mb-3 text-xs text-muted-foreground">
+                      z. B. Krankheit vergütet/nicht vergütet, Ferien – frei wählbarer Text
+                    </p>
+                    {customEntries.length > 0 && (
+                      <div className="space-y-3 rounded-lg border border-border p-4">
+                        {customEntries.map((entry, idx) => (
+                          <div
+                            key={entry.id}
+                            className="flex flex-wrap items-end gap-3 gap-y-2"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <Label htmlFor={`custom-label-${entry.id}`} className="text-xs">
+                                Bezeichnung
+                              </Label>
+                              <Input
+                                id={`custom-label-${entry.id}`}
+                                type="text"
+                                value={entry.label}
+                                onChange={(e) => {
+                                  const v = e.target.value;
+                                  setCustomEntries((prev) =>
+                                    prev.map((p) =>
+                                      p.id === entry.id ? { ...p, label: v } : p
+                                    )
+                                  );
+                                }}
+                                placeholder="z. B. Krankheit vergütet"
+                                className="mt-1"
+                              />
+                            </div>
+                            <div className="w-24">
+                              <Label htmlFor={`custom-hours-${entry.id}`} className="text-xs">
+                                Stunden
+                              </Label>
+                              <Input
+                                id={`custom-hours-${entry.id}`}
+                                type="number"
+                                step="0.1"
+                                min="0"
+                                value={entry.hours || ""}
+                                onChange={(e) => {
+                                  const v = parseFloat(e.target.value);
+                                  setCustomEntries((prev) =>
+                                    prev.map((p) =>
+                                      p.id === entry.id
+                                        ? { ...p, hours: isNaN(v) ? 0 : v }
+                                        : p
+                                    )
+                                  );
+                                }}
+                                className="mt-1"
+                              />
+                            </div>
+                            <div className="flex items-center gap-2 pb-2">
+                              <input
+                                type="checkbox"
+                                id={`custom-paid-${entry.id}`}
+                                checked={entry.paid}
+                                onChange={(e) =>
+                                  setCustomEntries((prev) =>
+                                    prev.map((p) =>
+                                      p.id === entry.id
+                                        ? { ...p, paid: e.target.checked }
+                                        : p
+                                    )
+                                  )
+                                }
+                                className="h-4 w-4 rounded border-border accent-accent"
+                              />
+                              <Label
+                                htmlFor={`custom-paid-${entry.id}`}
+                                className="cursor-pointer text-xs font-normal"
+                              >
+                                Vergütet
+                              </Label>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon-sm"
+                              className="shrink-0 text-destructive hover:text-destructive"
+                              onClick={() =>
+                                setCustomEntries((prev) =>
+                                  prev.filter((p) => p.id !== entry.id)
+                                )
+                              }
+                              aria-label="Eintrag entfernen"
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
                   {selectedEmployee && (
                     <div className="border-t border-border pt-6">

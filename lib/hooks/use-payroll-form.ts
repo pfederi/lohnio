@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { calculatePayroll } from "@/lib/utils/payroll-calculations";
-import type { PayrollData, PayrollEntry } from "@/lib/data/schema";
+import type { PayrollData, PayrollEntry, PayrollCustomEntry } from "@/lib/data/schema";
 import { saveData } from "@/lib/utils/data-storage";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
 import { showError, showSuccess } from "@/lib/utils/toast";
@@ -22,6 +22,7 @@ export function usePayrollForm(options?: UsePayrollFormOptions) {
   const [hours, setHours] = useState<string>("");
   const [weekendZuschlag, setWeekendZuschlag] = useState(false);
   const [weekendHours, setWeekendHours] = useState<string>("");
+  const [customEntries, setCustomEntries] = useState<PayrollCustomEntry[]>([]);
   const [calculatedPayroll, setCalculatedPayroll] = useState<ReturnType<typeof calculatePayroll> | null>(null);
 
   useEffect(() => {
@@ -47,16 +48,18 @@ export function usePayrollForm(options?: UsePayrollFormOptions) {
           )
         : undefined;
     const wHours = weekendZuschlag && weekendHours ? parseFloat(weekendHours) : 0;
+    const validEntries = customEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const payroll = calculatePayroll(
       employee,
       parseFloat(hours),
       month,
       year,
       yearEntries,
-      wHours >= 0 ? wHours : 0
+      wHours >= 0 ? wHours : 0,
+      validEntries
     );
     setCalculatedPayroll(payroll);
-  }, [selectedEmployeeId, hours, month, year, data, weekendZuschlag, weekendHours]);
+  }, [selectedEmployeeId, hours, month, year, data, weekendZuschlag, weekendHours, customEntries]);
 
   const handleSave = async () => {
     if (!data || !selectedEmployeeId || !hours || !calculatedPayroll) return;
@@ -72,11 +75,13 @@ export function usePayrollForm(options?: UsePayrollFormOptions) {
         : false;
       if (!ok) return;
     }
+    const validEntries = customEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const newEntry: PayrollEntry = {
       id: existingEntry?.id ?? `payroll-${Date.now()}`,
       employeeId: selectedEmployeeId,
       period: { month, year },
       ...calculatedPayroll,
+      ...(validEntries.length > 0 && { customEntries: validEntries }),
       paid: existingEntry?.paid ?? false,
       paidAt: existingEntry?.paidAt,
       createdAt: existingEntry?.createdAt ?? new Date().toISOString(),
@@ -105,6 +110,7 @@ export function usePayrollForm(options?: UsePayrollFormOptions) {
     setHours(entry.hours.toString());
     setWeekendZuschlag((entry.weekendHours ?? 0) > 0);
     setWeekendHours((entry.weekendHours ?? 0).toString());
+    setCustomEntries(entry.customEntries ?? []);
   };
 
   const handleDelete = async (entry: PayrollEntry) => {
@@ -147,6 +153,8 @@ export function usePayrollForm(options?: UsePayrollFormOptions) {
     setWeekendZuschlag,
     weekendHours,
     setWeekendHours,
+    customEntries,
+    setCustomEntries,
     calculatedPayroll,
     handleSave,
     handleLoadExisting,

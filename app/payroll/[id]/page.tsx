@@ -13,7 +13,7 @@ import {
 } from "@/lib/utils/payroll-calculations";
 import { usePayrollDetail } from "@/lib/hooks/use-payroll-detail";
 import { useConfirm } from "@/components/confirm-provider";
-import { ArrowLeft, Check, CheckCircle2, Download, Edit2, FileDown, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, Download, Edit2, FileDown, Plus, Trash2, X } from "lucide-react";
 
 export default function PayrollDetailPage() {
   const router = useRouter();
@@ -52,6 +52,8 @@ export default function PayrollDetailPage() {
     setEditHours,
     editWeekendHours,
     setEditWeekendHours,
+    editCustomEntries,
+    setEditCustomEntries,
     displayPayroll,
     displayHours,
     effectiveE0N,
@@ -195,21 +197,47 @@ export default function PayrollDetailPage() {
                   <span className="text-muted-foreground">Stundenlohn</span>
                   <p className="font-mono font-medium">{formatCurrency(employee.hourlyWage)}</p>
                 </div>
-                <div>
-                  <Label htmlFor="hours" className={isEditing ? "" : "mb-0"}>Anzahl Stunden</Label>
-                  {isEditing ? (
-                    <Input
-                      id="hours"
-                      type="number"
-                      step="0.1"
-                      value={editHours}
-                      onChange={(e) => setEditHours(e.target.value)}
-                      className="mt-2"
-                    />
-                  ) : (
-                    <p className="font-mono font-medium">{displayHours}</p>
-                  )}
-                </div>
+                {(payrollEntry.customEntries?.length ?? 0) > 0 && !isEditing ? (
+                  <div className="md:col-span-2 space-y-1">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted-foreground">Arbeitsstunden</span>
+                      <span className="font-mono font-medium">{payrollEntry.hours}</span>
+                    </div>
+                    {(payrollEntry.customEntries ?? []).map((e) => (
+                      <div key={e.id} className="flex justify-between gap-4">
+                        <span className="text-muted-foreground">
+                          {e.label}{e.paid ? " (vergütet)" : " (nicht vergütet)"}
+                        </span>
+                        <span className="font-mono font-medium">{e.hours}</span>
+                      </div>
+                    ))}
+                    <div className="flex justify-between gap-4 border-t border-border pt-2">
+                      <span className="font-semibold text-foreground">Total Stunden</span>
+                      <span className="font-mono font-semibold">
+                        {payrollEntry.hours +
+                          (payrollEntry.customEntries ?? []).filter((e) => e.paid).reduce((s, e) => s + e.hours, 0)}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <Label htmlFor="hours" className={isEditing ? "" : "mb-0"}>
+                      Arbeitsstunden
+                    </Label>
+                    {isEditing ? (
+                      <Input
+                        id="hours"
+                        type="number"
+                        step="0.1"
+                        value={editHours}
+                        onChange={(e) => setEditHours(e.target.value)}
+                        className="mt-2"
+                      />
+                    ) : (
+                      <p className="font-mono font-medium">{payrollEntry.hours}</p>
+                    )}
+                  </div>
+                )}
                 {(isEditing || (payrollEntry.weekendHours ?? 0) > 0) && (
                   <div>
                     <Label htmlFor="weekendHours" className={isEditing ? "" : "mb-0"}>
@@ -228,6 +256,94 @@ export default function PayrollDetailPage() {
                     ) : (
                       <p className="font-mono font-medium">{payrollEntry.weekendHours ?? 0}</p>
                     )}
+                  </div>
+                )}
+                {isEditing && (
+                  <div className="md:col-span-2">
+                    <span className="text-muted-foreground block mb-2">Zusätzliche Einträge</span>
+                    <div className="space-y-3">
+                      {editCustomEntries.map((entry) => (
+                          <div key={entry.id} className="flex flex-wrap items-center gap-2">
+                            <Input
+                              type="text"
+                              value={entry.label}
+                              onChange={(e) =>
+                                setEditCustomEntries((prev) =>
+                                  prev.map((p) =>
+                                    p.id === entry.id ? { ...p, label: e.target.value } : p
+                                  )
+                                )
+                              }
+                              placeholder="z. B. Krankheit vergütet"
+                              className="flex-1 min-w-[8rem]"
+                            />
+                            <Input
+                              type="number"
+                              step="0.1"
+                              min="0"
+                              value={entry.hours || ""}
+                              onChange={(e) => {
+                                const v = parseFloat(e.target.value);
+                                setEditCustomEntries((prev) =>
+                                  prev.map((p) =>
+                                    p.id === entry.id
+                                      ? { ...p, hours: isNaN(v) ? 0 : v }
+                                      : p
+                                  )
+                                );
+                              }}
+                              className="w-20"
+                            />
+                            <span className="text-xs text-muted-foreground">h</span>
+                            <label className="flex items-center gap-1.5 text-xs">
+                              <input
+                                type="checkbox"
+                                checked={entry.paid}
+                                onChange={(e) =>
+                                  setEditCustomEntries((prev) =>
+                                    prev.map((p) =>
+                                      p.id === entry.id ? { ...p, paid: e.target.checked } : p
+                                    )
+                                  )
+                                }
+                                className="rounded border-border accent-accent"
+                              />
+                              Vergütet
+                            </label>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() =>
+                                setEditCustomEntries((prev) => prev.filter((p) => p.id !== entry.id))
+                              }
+                              aria-label="Entfernen"
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </div>
+                        ))}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setEditCustomEntries((prev) => [
+                              ...prev,
+                              {
+                                id: crypto.randomUUID(),
+                                label: "",
+                                hours: 0,
+                                paid: false,
+                              },
+                            ])
+                          }
+                        >
+                          <Plus className="size-4 mr-1" />
+                          Eintrag hinzufügen
+                        </Button>
+                    </div>
                   </div>
                 )}
               </div>

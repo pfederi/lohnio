@@ -20,8 +20,13 @@ export function showError(message: string, error?: unknown) {
   const rawMessage =
     error instanceof Error
       ? error.message
-      : typeof error === "object" && error !== null && "message" in error
-        ? String((error as { message: string }).message)
+      : typeof error === "object" && error !== null
+        ? String(
+            (error as { message?: string; error?: { message?: string }; details?: string }).message ??
+              (error as { error?: { message?: string } }).error?.message ??
+              (error as { details?: string }).details ??
+              ""
+          )
         : undefined;
   const description = sanitizeErrorDescription(rawMessage);
   toast.error(message, {

@@ -80,7 +80,7 @@ export const generatePayrollPDF = (
   addText("Grundlagen", margin, yPos, { fontSize: 12, fontStyle: "bold" });
   yPos += 8;
   
-  const labelWidth = 55;
+  const labelWidth = 75;
   addText("Kanton:", margin, yPos, { fontSize: 10 });
   addText(employee.canton, margin + labelWidth, yPos, { fontSize: 10 });
   yPos += 6;
@@ -90,9 +90,31 @@ export const generatePayrollPDF = (
   addText("Stundenlohn:", margin, yPos, { fontSize: 10 });
   addText(formatCurrency(employee.hourlyWage), margin + labelWidth, yPos, { fontSize: 10 });
   yPos += 6;
-  addText("Anzahl Stunden:", margin, yPos, { fontSize: 10 });
-  addText(payrollEntry.hours.toString(), margin + labelWidth, yPos, { fontSize: 10 });
-  yPos += 10;
+  const customEntries = (payrollEntry.customEntries ?? []).filter((e) => e.label.trim() && e.hours > 0);
+  const paidCustomHours = customEntries.filter((e) => e.paid).reduce((s, e) => s + e.hours, 0);
+  const totalPaidHours = payrollEntry.hours + paidCustomHours;
+
+  const smallFont = customEntries.length > 0 ? 9 : 10;
+  const mainFont = 10;
+
+  const lineHeight = customEntries.length > 0 ? 4 : 6;
+  addText("Arbeitsstunden:", margin, yPos, { fontSize: smallFont });
+  addText(payrollEntry.hours.toString(), margin + labelWidth, yPos, { fontSize: smallFont });
+  yPos += lineHeight;
+  if (customEntries.length > 0) {
+    for (const e of customEntries) {
+      const labelSuffix = e.paid ? " (vergütet)" : " (nicht vergütet)";
+      const label = (e.label.endsWith(":") ? e.label.slice(0, -1) : e.label) + labelSuffix + ":";
+      addText(label, margin, yPos, { fontSize: smallFont });
+      addText(e.hours.toString(), margin + labelWidth, yPos, { fontSize: smallFont });
+      yPos += lineHeight;
+    }
+    yPos += 3;
+    addText("Total Stunden:", margin, yPos, { fontSize: mainFont, fontStyle: "bold" });
+    addText(totalPaidHours.toString(), margin + labelWidth, yPos, { fontSize: mainFont, fontStyle: "bold" });
+    yPos += 6;
+  }
+  yPos += 4;
 
   // Lohn
   addLine(yPos, pageWidth - 2 * margin, 0.1);
@@ -120,7 +142,7 @@ export const generatePayrollPDF = (
 
   // Ferienzuschlag (pro MA konfigurierbar)
   addText(`Ferienzuschlag ${getHolidayAllowancePercent(employee).toFixed(2)}%`, col1, yPos, { fontSize: 10 });
-  addText(formatCurrency(payrollEntry.holidayAllowance / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+  addText(formatCurrency(payrollEntry.holidayAllowance / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
   addText(formatCurrency(payrollEntry.holidayAllowance), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 7;
 
@@ -144,7 +166,7 @@ export const generatePayrollPDF = (
   addLine(yPos, pageWidth - 2 * margin, 0.3);
   yPos += 7;
   addText("Bruttolohn", col1, yPos, { fontSize: 10, fontStyle: "bold" });
-  addText(formatCurrency(payrollEntry.grossWage / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+  addText(formatCurrency(payrollEntry.grossWage / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
   addText(formatCurrency(payrollEntry.grossWage), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 10;
 
@@ -164,13 +186,13 @@ export const generatePayrollPDF = (
 
   // AHV/IV/EO
   addText("AHV/IV/EO 5.300%", col1, yPos, { fontSize: 10 });
-  addText(formatCurrencyDeduction(payrollEntry.ahvDeduction / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+  addText(formatCurrencyDeduction(payrollEntry.ahvDeduction / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
   addText(formatCurrencyDeduction(payrollEntry.ahvDeduction), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 7;
 
   // ALV - KEINE LINIE DANACH, direkt fette Linie
   addText("ALV 1.10%", col1, yPos, { fontSize: 10 });
-  addText(formatCurrencyDeduction(payrollEntry.alvDeduction / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+  addText(formatCurrencyDeduction(payrollEntry.alvDeduction / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
   addText(formatCurrencyDeduction(payrollEntry.alvDeduction), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 7;
 
@@ -178,7 +200,7 @@ export const generatePayrollPDF = (
   const e0nDeductionPdf = getEffectiveWithholdingTaxE0N(payrollEntry, employee);
   if (e0nDeductionPdf > 0) {
     addText("Quellensteuerabzug E0N (5 %)", col1, yPos, { fontSize: 10 });
-    addText(formatCurrencyDeduction(e0nDeductionPdf / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+    addText(formatCurrencyDeduction(e0nDeductionPdf / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
     addText(formatCurrencyDeduction(roundTo5Rappen(e0nDeductionPdf)), col3, yPos, { fontSize: 10, align: "right" });
     yPos += 7;
   }
@@ -186,7 +208,7 @@ export const generatePayrollPDF = (
   // KTV (wenn vorhanden)
   if (payrollEntry.ktvDeduction > 0) {
     addText("KTV", col1, yPos, { fontSize: 10 });
-    addText(formatCurrencyDeduction(payrollEntry.ktvDeduction / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+    addText(formatCurrencyDeduction(payrollEntry.ktvDeduction / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
     addText(formatCurrencyDeduction(payrollEntry.ktvDeduction), col3, yPos, { fontSize: 10, align: "right" });
     yPos += 7;
   }
@@ -194,7 +216,7 @@ export const generatePayrollPDF = (
   // NBU (wenn vorhanden)
   if (payrollEntry.nbuDeduction > 0) {
     addText("NBU", col1, yPos, { fontSize: 10 });
-    addText(formatCurrencyDeduction(payrollEntry.nbuDeduction / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+    addText(formatCurrencyDeduction(payrollEntry.nbuDeduction / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
     addText(formatCurrencyDeduction(payrollEntry.nbuDeduction), col3, yPos, { fontSize: 10, align: "right" });
     yPos += 7;
   }
@@ -207,7 +229,7 @@ export const generatePayrollPDF = (
   const totalDeductionRatePdf =
     (totalDeductionsInclE0N / payrollEntry.grossWage) * 100;
   addText(`Total Abzüge ${totalDeductionRatePdf.toFixed(2)}%`, col1, yPos, { fontSize: 10, fontStyle: "bold" });
-  addText(formatCurrencyDeduction(totalDeductionsInclE0N / payrollEntry.hours), col2, yPos, { fontSize: 10, align: "right" });
+  addText(formatCurrencyDeduction(totalDeductionsInclE0N / (totalPaidHours || 1)), col2, yPos, { fontSize: 10, align: "right" });
   addText(formatCurrencyDeduction(totalDeductionsInclE0N), col3, yPos, { fontSize: 10, align: "right" });
   yPos += 10;
 

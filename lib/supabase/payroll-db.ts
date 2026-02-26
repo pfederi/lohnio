@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Employer, Employee, PayrollEntry, PayrollData } from "@/lib/data/schema";
+import type { Employer, Employee, PayrollEntry, PayrollData, PayrollCustomEntry } from "@/lib/data/schema";
 
 type EmployerRow = {
   id: string;
@@ -53,6 +53,7 @@ type PayrollEntryRow = {
   period_year: number;
   hours: number;
   weekend_hours: number | null;
+  custom_entries: unknown; // JSONB: PayrollCustomEntry[]
   working_wage: number;
   holiday_allowance: number;
   weekend_allowance: number | null;
@@ -70,6 +71,22 @@ type PayrollEntryRow = {
   created_at: string;
   updated_at: string;
 };
+
+function parseCustomEntries(val: unknown): PayrollCustomEntry[] {
+  if (!val) return [];
+  if (Array.isArray(val)) {
+    return val
+      .filter((e): e is Record<string, unknown> => e != null && typeof e === "object")
+      .map((e) => ({
+        id: String(e.id ?? crypto.randomUUID()),
+        label: String(e.label ?? ""),
+        hours: Number(e.hours) || 0,
+        paid: Boolean(e.paid),
+      }))
+      .filter((e) => e.label.trim() !== "" || e.hours > 0);
+  }
+  return [];
+}
 
 function rowToEmployer(r: EmployerRow): Employer {
   return {
@@ -123,6 +140,7 @@ function rowToPayrollEntry(r: PayrollEntryRow): PayrollEntry {
     period: { month: r.period_month, year: r.period_year },
     hours: Number(r.hours),
     weekendHours: r.weekend_hours != null ? Number(r.weekend_hours) : undefined,
+    customEntries: parseCustomEntries(r.custom_entries),
     workingWage: Number(r.working_wage),
     holidayAllowance: Number(r.holiday_allowance),
     weekendAllowance:
@@ -206,6 +224,7 @@ function payrollEntryToRow(
     period_year: entry.period.year,
     hours: entry.hours,
     weekend_hours: entry.weekendHours ?? null,
+    custom_entries: entry.customEntries && entry.customEntries.length > 0 ? entry.customEntries : [],
     working_wage: entry.workingWage,
     holiday_allowance: entry.holidayAllowance,
     weekend_allowance: entry.weekendAllowance ?? null,
@@ -331,7 +350,19 @@ export async function savePayrollData(
     const { error: entriesError } = await supabase
       .from("payroll_entries")
       .upsert(entryRows);
-    if (entriesError) throw entriesError;
+    if (entriesError) {
+      const msg = String(entriesError.message ?? "");
+      const isColumnMissing =
+        msg.includes("custom_entries") ||
+        msg.includes("does not exist") ||
+        (entriesError as { code?: string }).code === "42703";
+      if (isColumnMissing) {
+        throw new Error(
+          "Migration fehlt: Führe im Supabase SQL Editor die Migration 20260207000000_payroll_sickness_hours.sql aus (Spalte custom_entries)."
+        );
+      }
+      throw entriesError;
+    }
   }
   const { data: existingEntries } = await supabase
     .from("payroll_entries")
