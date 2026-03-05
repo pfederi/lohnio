@@ -12,7 +12,8 @@
     "start": "next start",
     "start:9999": "next start -p 9999",
     "lint": "eslint",
-    "lohnausweis-felder": "tsx scripts/dump-lohnausweis-pdf-fields.ts"
+    "lohnausweis-felder": "tsx scripts/dump-lohnausweis-pdf-fields.ts",
+    "migrate-supabase": "tsx scripts/migrate-supabase.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -38,6 +39,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^16.6.1",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
