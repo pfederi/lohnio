@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     }
     return config;
   },
+  // Required to silence Turbopack error in Next.js 16 (Turbopack is now default for builds)
+  turbopack: {},
 };
 
 export default nextConfig;
