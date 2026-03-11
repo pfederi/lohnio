@@ -29,7 +29,7 @@ function LoginForm() {
         showError("Anmeldung fehlgeschlagen", error);
         return;
       }
-      // Vollständige Navigation, damit Cookies/Session beim nächsten Request mitgeschickt werden (wichtig für Vercel/Production)
+      // Vollständige Navigation, damit Cookies/Session beim nächsten Request mitgeschickt werden (wichtig für Production)
       window.location.href = redirect;
       return;
     } catch (err) {

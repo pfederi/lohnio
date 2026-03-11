@@ -28,11 +28,11 @@ export function useAdminUsers() {
         const res = await fetch("/api/admin/users");
         if (!res.ok) {
           if (res.status === 403) {
-            setUsersError("Kein Zugriff. Deine E-Mail muss in NEXT_PUBLIC_ADMIN_EMAIL auf Vercel hinterlegt sein.");
+            setUsersError("Kein Zugriff. Deine E-Mail muss in NEXT_PUBLIC_ADMIN_EMAIL hinterlegt sein.");
             return;
           }
           if (res.status === 503) {
-            setUsersError("Admin nicht konfiguriert. Auf Vercel NEXT_PUBLIC_ADMIN_EMAIL setzen.");
+            setUsersError("Admin nicht konfiguriert. NEXT_PUBLIC_ADMIN_EMAIL in den Umgebungsvariablen setzen.");
             return;
           }
           const text = await res.text();

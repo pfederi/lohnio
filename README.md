@@ -9,7 +9,7 @@ Einfaches Tool für Lohnbearbeitung – professionelle Lohnabrechnungen für Mit
 - **Styling**: TailwindCSS v4
 - **UI**: Shadcn UI
 - **Daten & Auth**: Supabase (Postgres, Auth)
-- **Deployment**: Vercel
+- **Deployment**: Coolify
 - **PWA**: Web App Manifest, installierbar im Browser
 
 ## Design System
@@ -103,49 +103,16 @@ lohnio/
 
 Typen und Konstanten in `lib/data/schema.ts`.
 
-## Deployment (Vercel)
+## Deployment (Coolify)
 
-1. Repo mit Vercel verbinden, Build: `npm run build`.
-2. Umgebungsvariablen setzen:
-   - `NEXT_PUBLIC_SUPABASE_URL`
+1. Projekt in Coolify als **Next.js** (oder Docker) anlegen, Repo verbinden.
+2. **Build Command**: `npm run build`
+3. **Start Command**: `npm run start` oder `next start`
+4. Umgebungsvariablen setzen:
+   - `NEXT_PUBLIC_SUPABASE_URL` (HTTPS)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - **Admin-Seite (Usermanagement):** `NEXT_PUBLIC_ADMIN_EMAIL` (z. B. deine E-Mail) und `SUPABASE_SERVICE_ROLE_KEY` (Supabase Dashboard → Project Settings → API → service_role). Ohne diese beiden zeigt die Admin-Seite „Kein Zugriff“ bzw. „Admin nicht konfiguriert“.
-3. In Supabase: **Auth → URL Configuration** – Site URL und Redirect URLs für Production eintragen.
-
-### Warnung: "Configuration Settings in Production differ from Project Settings"
-
-Wenn unter **Build & Deployment** steht, dass die **Production** mit `npm run dev` statt `npm run build` gebaut wurde:
-
-1. **Vercel Dashboard** → dein Projekt → **Settings** → **Build & Development Settings**.
-2. **Build Command** explizit auf **`npm run build`** setzen (nicht `npm run dev`).  
-   - **Framework Preset**: Next.js beibehalten.  
-   - **Build Command**: `npm run build` (oder leer lassen = Next.js-Standard).
-3. **Save** klicken.
-4. **Deployments** → bei der letzten Production **„Redeploy“** → **„Use existing Build Cache“** deaktivieren, dann **Redeploy**.  
-   Oder einen neuen Commit pushen – der nächste Build nutzt dann die aktuellen Project Settings.
-
-Damit baut Production mit `npm run build` (Next.js Output), nicht mit dem Dev-Server.
-
-### Automatisches Deploy nach Git Push funktioniert nicht
-
-Im **Vercel Dashboard** prüfen:
-
-1. **Project → Settings → Git**
-   - **Connected Git Repository**: Repo ist verbunden (GitHub/GitLab/Bitbucket). Wenn „Not connected“ → **Connect** und Repo erneut auswählen.
-   - **Production Branch**: z. B. `main` oder `master` – Pushes auf diesen Branch lösen Production-Deploys aus.
-
-2. **Project → Settings → General**
-   - **Ignored Build Step**: leer lassen oder Befehl so wählen, dass für normale Pushes ein Build ausgeführt wird (nicht immer `exit 0` / „skip“).
-
-3. **Git-Provider**
-   - Auf GitHub: **Settings → Applications → Vercel** – Berechtigung für das Repo prüfen („Repository access“).
-   - Repo umgezogen/umbenannt? In Vercel unter Git das richtige Repo neu verbinden.
-
-4. **Manueller Deploy**
-   - **Deployments** → **Redeploy** bei der letzten Deployment-Version, oder neuen Commit pushen und unter **Deployments** prüfen, ob ein neuer Build gestartet wurde.
-
-5. **Deploy Hook (Fallback)**  
-   Unter **Settings → Git → Deploy Hooks** einen Hook anlegen und z. B. nach Push per Script aufrufen oder in GitHub Actions einbinden, falls die automatische Erkennung weiter ausfällt.
+   - **Admin-Seite:** `NEXT_PUBLIC_ADMIN_EMAIL` und `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API → service_role)
+5. In Supabase: **Auth → URL Configuration** – Site URL und Redirect URLs für die Production-Domain eintragen.
 
 ## PWA
 
