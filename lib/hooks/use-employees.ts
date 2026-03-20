@@ -45,7 +45,7 @@ export function useEmployees() {
     } else {
       const newEmployee: Employee = {
         ...employeeData,
-        id: `employee-${Date.now()}`,
+        id: crypto.randomUUID(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };

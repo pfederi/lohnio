@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Employer, Employee, PayrollEntry, PayrollData, PayrollCustomEntry } from "@/lib/data/schema";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function ensureUUID(id: string): string {
+  return UUID_RE.test(id) ? id : crypto.randomUUID();
+}
+
 type EmployerRow = {
   id: string;
   user_id: string;
@@ -187,7 +192,7 @@ function employeeToRow(
   userId: string
 ): Omit<EmployeeRow, "created_at" | "updated_at"> {
   return {
-    id: emp.id,
+    id: ensureUUID(emp.id),
     user_id: userId,
     first_name: emp.firstName,
     last_name: emp.lastName,
@@ -217,9 +222,9 @@ function payrollEntryToRow(
   userId: string
 ): Omit<PayrollEntryRow, "created_at" | "updated_at"> {
   return {
-    id: entry.id,
+    id: ensureUUID(entry.id),
     user_id: userId,
-    employee_id: entry.employeeId,
+    employee_id: ensureUUID(entry.employeeId),
     period_month: entry.period.month,
     period_year: entry.period.year,
     hours: entry.hours,

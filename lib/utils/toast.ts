@@ -15,7 +15,7 @@ function sanitizeErrorDescription(msg: string | undefined): string | undefined {
  */
 export function showError(message: string, error?: unknown) {
   if (process.env.NODE_ENV === "development") {
-    console.error(message, error);
+    console.error(message, error, JSON.stringify(error, null, 2));
   }
   const rawMessage =
     error instanceof Error

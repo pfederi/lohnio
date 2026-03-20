@@ -77,7 +77,7 @@ export function usePayrollForm(options?: UsePayrollFormOptions) {
     }
     const validEntries = customEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const newEntry: PayrollEntry = {
-      id: existingEntry?.id ?? `payroll-${Date.now()}`,
+      id: existingEntry?.id ?? crypto.randomUUID(),
       employeeId: selectedEmployeeId,
       period: { month, year },
       ...calculatedPayroll,
