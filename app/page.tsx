@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import { useHomeStats } from "@/lib/hooks/use-home-stats";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { Users, FileText, Wallet } from "lucide-react";
+import { Users, FileText, Wallet, Github } from "lucide-react";
 
 export default function Home() {
   const { loading, data: stats, hasData } = useHomeStats();
@@ -107,6 +107,17 @@ export default function Home() {
                 Jahresübersicht
               </Button>
             </Link>
+          </div>
+          <div className="mt-6">
+            <a
+              href="https://github.com/pfederi/lohnio"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Github className="size-4" />
+              Open Source auf GitHub
+            </a>
           </div>
         </section>
       </div>
