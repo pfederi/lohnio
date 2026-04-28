@@ -97,12 +97,7 @@ function YearlyPageContent() {
                 (s, e) => s + e.totalDeductions + getEffectiveWithholdingTaxE0N(e, employee),
                 0
               );
-              const totalNetWage = entries.reduce(
-                (sum, e) =>
-                  sum + (e.netWage - getEffectiveWithholdingTaxE0N(e, employee)),
-                0
-              );
-              // 13. Monatslohn = Durchschnitt Brutto Jan–Dez (Dezember ohne 13.), gleiche Formel wie in Lohnabrechnung
+// 13. Monatslohn = Durchschnitt Brutto Jan–Dez (Dezember ohne 13.), gleiche Formel wie in Lohnabrechnung
               const thirteenthMonth = calculateThirteenthMonth(entries);
 
               const handleOfficialFormClick = () => handleOfficialFormFill(employee, entries);

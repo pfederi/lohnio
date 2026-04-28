@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { Employee, PayrollEntry } from "@/lib/data/schema";
 import { fillLohnausweisForm } from "@/lib/utils/lohnausweis-fill-form";
 import { usePayrollData } from "@/lib/hooks/use-payroll-data";
+import { showError } from "@/lib/utils/toast";
 
 const LOHNAUSWEIS_TEMPLATE_URL = "/dbst-form-11lohna-rechts-dfi-de.pdf";
 
@@ -60,7 +61,7 @@ export function useYearly() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
-      console.error(err);
+      showError("Lohnausweis konnte nicht erstellt werden", err);
     } finally {
       setFillingOfficial(false);
     }

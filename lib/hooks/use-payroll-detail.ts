@@ -161,15 +161,16 @@ export function usePayrollDetail(options?: UsePayrollDetailOptions) {
         : undefined;
     const wHours = parseFloat(editWeekendHours);
     const weekendHoursVal = !isNaN(wHours) && wHours > 0 ? wHours : 0;
+    const validEntries = editCustomEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const calculatedPayroll = calculatePayroll(
       employee,
       newHours,
       payrollEntry.period.month,
       payrollEntry.period.year,
       yearEntries,
-      weekendHoursVal
+      weekendHoursVal,
+      validEntries
     );
-    const validEntries = editCustomEntries.filter((e) => e.label.trim() !== "" && e.hours > 0);
     const updatedEntry: PayrollEntry = {
       ...payrollEntry,
       ...calculatedPayroll,

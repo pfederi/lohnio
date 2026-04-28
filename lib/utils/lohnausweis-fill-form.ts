@@ -134,11 +134,10 @@ export async function fillLohnausweisForm(
   setNumberWhole("DezZahlNull_6", 0);
 
   // 7. Andere Leistungen – Text + Betrag (z. B. NBU)
-  setText("TextLinks_7-Art", totals.totalNbu > 0 ? "NBU" : "");
-  setNumberWhole("DezZahlNull_7", totals.totalNbu);
+  setText("TextLinks_7-Art", "");
+  setNumberWhole("DezZahlNull_7", 0);
 
-  // 8. Bruttolohn total / Rente = Summe von 1 bis 7 = (1+3)+7 = totalGross + totalNbu
-  const sum1to7 = totals.totalGross + totals.totalNbu;
+  const sum1to7 = totals.totalGross;
   setNumberWhole("DezZahlNull_8", sum1to7);
 
   // 9. Beiträge AHV/IV/EO/ALV/NBUV (Abzüge aus der Lohnabrechnung)

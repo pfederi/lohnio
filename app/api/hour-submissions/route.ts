@@ -35,7 +35,7 @@ export async function GET() {
       lastSubmittedAt: r.lastSubmittedAt,
       entries: r.entries,
     }));
-    return NextResponse.json({ submissions: withNames, withNames });
+    return NextResponse.json({ submissions: withNames });
   } catch (e) {
     console.error("hour-submissions GET error:", e);
     return NextResponse.json({ error: "Fehler beim Laden" }, { status: 500 });

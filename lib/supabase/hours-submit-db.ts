@@ -127,7 +127,7 @@ export async function getHourSubmissionsForAccount(
     weekend_hours: number | null;
     submitted_at: string;
   };
-  const key = (r: Row) => `${r.employee_id}-${r.period_year}-${r.period_month}`;
+  const key = (r: Row) => `${r.employee_id}|${r.period_year}|${r.period_month}`;
   type Agg = {
     totalHours: number;
     totalWeekendHours: number;
@@ -159,10 +159,10 @@ export async function getHourSubmissionsForAccount(
   }
 
   return Array.from(agg.entries()).map(([k, v]) => {
-    const parts = k.split("-");
-    const periodMonth = parts[parts.length - 1];
-    const periodYear = parts[parts.length - 2];
-    const employeeId = parts.slice(0, -2).join("-");
+    const parts = k.split("|");
+    const periodMonth = parts[2];
+    const periodYear = parts[1];
+    const employeeId = parts[0];
     const names = empMap.get(employeeId) ?? { firstName: "", lastName: "" };
     const entriesSorted = [...v.entries].sort(
       (a, b) => new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime()

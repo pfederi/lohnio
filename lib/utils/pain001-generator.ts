@@ -158,12 +158,6 @@ export async function downloadPain001XML(
     }
 
     const xml = generatePain001XML(payrollEntry, employee, employer);
-    
-    // Debug: XML in Konsole ausgeben
-    console.log("Generated PAIN.001 XML:", xml);
-    
-    // UTF-8 ohne BOM für maximale Kompatibilität
-    // Wichtig: Kein BOM (Byte Order Mark), da manche Banken dies nicht akzeptieren
     const encoder = new TextEncoder();
     const xmlBytes = encoder.encode(xml);
     const blob = new Blob([xmlBytes], { type: "application/xml" });

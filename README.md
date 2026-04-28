@@ -1,97 +1,95 @@
 # Lohnio
 
-Lohnio ist ein kostenloses, selbst gehostetes Web-Tool für die monatliche Lohnabrechnung von Haushaltshilfen und Betreuungspersonen in der Schweiz. Du gibst die Stunden ein – Lohnio berechnet Brutto, Abzüge und Netto automatisch und erstellt ein professionelles PDF.
+Lohnio is a free, self-hosted web tool for monthly payroll processing of household helpers and caregivers in Switzerland. Enter the hours – Lohnio automatically calculates gross pay, deductions, and net pay, and generates a professional PDF.
 
-**Funktionen:**
-- Lohnabrechnung als PDF (AHV/IV/EO, ALV, Ferienzuschlag, Wochenendzuschlag, 13. Monatslohn)
-- Offizieller Lohnausweis ESTV Formular 11 – automatisch befüllt
-- PAIN.001 XML für den direkten Import ins E-Banking
-- Mitarbeitende melden ihre Stunden selbst per Link – ohne Account
-- Jahresübersicht und geteiltes Konto (z. B. mit Partner)
-- Funktioniert auf dem Smartphone (installierbar als App)
-
----
-
-## Inhaltsverzeichnis
-
-1. [Was du brauchst](#1-was-du-brauchst)
-2. [Schritt 1: Datenbank einrichten](#2-schritt-1-datenbank-einrichten)
-3. [Schritt 2: Code herunterladen](#3-schritt-2-code-herunterladen)
-4. [Schritt 3: App konfigurieren](#4-schritt-3-app-konfigurieren)
-5. [Schritt 4: App starten](#5-schritt-4-app-starten)
-6. [App im Internet betreiben](#6-app-im-internet-betreiben)
-7. [Für Entwickler](#7-für-entwickler)
+**Features:**
+- Payroll slip as PDF (AHV/IV/EO, ALV, holiday allowance, weekend surcharge, 13th month salary)
+- Official Swiss wage certificate ESTV Form 11 – filled automatically
+- PAIN.001 XML for direct import into e-banking
+- Employees submit their own hours via a personal link – no account required
+- Annual overview and shared account (e.g. with a partner)
+- Works on smartphones (installable as an app)
 
 ---
 
-## 1. Was du brauchst
+## Table of Contents
 
-| Was | Wozu | Link |
-|-----|------|------|
-| **Node.js** | Führt die App aus | [nodejs.org](https://nodejs.org) → LTS Version herunterladen |
-| **Git** | Lädt den Code herunter | [git-scm.com](https://git-scm.com) (auf Mac oft schon installiert) |
-| **Datenbank-Service** | Speichert Daten & verwaltet Logins | Wir empfehlen [Supabase](https://supabase.com) – kostenloser Plan reicht für den privaten Einsatz |
+1. [What you need](#1-what-you-need)
+2. [Step 1: Set up the database](#2-step-1-set-up-the-database)
+3. [Step 2: Download the code](#3-step-2-download-the-code)
+4. [Step 3: Configure the app](#4-step-3-configure-the-app)
+5. [Step 4: Start the app](#5-step-4-start-the-app)
+6. [Running the app online](#6-running-the-app-online)
+7. [For developers](#7-for-developers)
 
-**Node.js installiert?** Terminal öffnen (Mac: `Cmd+Leertaste` → „Terminal" eingeben), dann:
+---
+
+## 1. What you need
+
+| What | Purpose | Link |
+|------|---------|------|
+| **Node.js** | Runs the app | [nodejs.org](https://nodejs.org) → download LTS version |
+| **Git** | Downloads the code | [git-scm.com](https://git-scm.com) (often pre-installed on Mac) |
+| **Database service** | Stores data & manages logins | We recommend [Supabase](https://supabase.com) – the free plan is sufficient for personal use |
+
+**Check if Node.js is installed:** Open Terminal (Mac: `Cmd+Space` → type "Terminal"), then run:
 ```
 node --version
 ```
-Wenn eine Versionsnummer erscheint (z. B. `v20.x.x`), ist alles bereit.
+If a version number appears (e.g. `v20.x.x`), you're ready.
 
 ---
 
-## 2. Schritt 1: Datenbank einrichten
+## 2. Step 1: Set up the database
 
-Lohnio braucht eine Postgres-Datenbank mit Authentifizierung und Row-Level Security. Das Datenbankschema liegt fertig in `supabase/migrations/init_schema.sql`.
+Lohnio needs a Postgres database with authentication and Row-Level Security. The complete database schema is provided in `supabase/migrations/init_schema.sql`.
 
-**2.1 Projekt anlegen**
+**2.1 Create a project**
 
-1. Beim gewählten Datenbankdienst ein neues Projekt erstellen
-2. Warte bis das Projekt bereit ist (ca. 1 Minute)
+1. Sign up at [supabase.com](https://supabase.com) and create a new project
+2. Wait until the project is ready (about 1 minute)
 
-**2.2 Schema einspielen**
+**2.2 Apply the schema**
 
-1. Den SQL-Editor des Dienstes öffnen
-2. Den gesamten Inhalt von `supabase/migrations/init_schema.sql` einfügen
-3. Ausführen – alle Tabellen, Sicherheitsregeln und Funktionen werden automatisch angelegt
+1. Open the **SQL Editor** in the Supabase dashboard
+2. Paste the entire contents of `supabase/migrations/init_schema.sql`
+3. Click **Run** – all tables, security rules, and functions are created automatically
 
-**2.3 Login-URL eintragen**
+**2.3 Set the allowed redirect URL**
 
-In den Auth-Einstellungen des Dienstes die lokale Adresse als erlaubte Redirect-URL eintragen:
+Go to **Authentication → URL Configuration** and add:
 ```
 http://localhost:9999
 http://localhost:9999/**
 ```
 
-**2.4 Zugangsdaten notieren**
+**2.4 Note your credentials**
 
-Du brauchst für den nächsten Schritt:
-- Die **Projekt-URL** (z. B. `https://xxxx.example.co`)
-- Den **öffentlichen API-Key** (anonymer Schlüssel für den Client)
-
-Diese findest du in den Einstellungen des Dienstes unter „API".
+You will need these in the next step:
+- The **Project URL** (e.g. `https://xxxx.supabase.co`)
+- The **anon / public key** (found under Project Settings → API)
 
 ---
 
-## 3. Schritt 2: Code herunterladen
+## 3. Step 2: Download the code
 
-Terminal öffnen und nacheinander eingeben:
+Open a terminal and run:
 
 ```bash
-git clone https://github.com/dein-username/lohnio.git
+git clone https://github.com/your-username/lohnio.git
 cd lohnio
 npm install
 ```
 
-> `npm install` lädt alle Abhängigkeiten herunter. Das dauert ca. 1–2 Minuten.
+> `npm install` downloads all dependencies. This takes about 1–2 minutes.
 
 ---
 
-## 4. Schritt 3: App konfigurieren
+## 4. Step 3: Configure the app
 
-Im Projektordner die Beispieldatei kopieren:
+Copy the example configuration file:
 
-**Mac/Linux:**
+**Mac / Linux:**
 ```bash
 cp .env.local.example .env.local
 ```
@@ -101,117 +99,115 @@ cp .env.local.example .env.local
 copy .env.local.example .env.local
 ```
 
-Die Datei `.env.local` in einem Texteditor öffnen und die Zugangsdaten aus Schritt 2.4 eintragen:
+Open `.env.local` in a text editor and fill in the credentials from Step 2.4:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.example.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=dein-oeffentlicher-schluessel
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-Datei speichern.
+Save the file.
 
 ---
 
-## 5. Schritt 4: App starten
+## 5. Step 4: Start the app
 
 ```bash
 npm run dev
 ```
 
-Nach ca. 10–20 Sekunden erscheint:
+After about 10–20 seconds you will see:
 ```
 ✓ Ready on http://localhost:9999
 ```
 
-Browser öffnen → **[http://localhost:9999](http://localhost:9999)** – Lohnio läuft.
+Open your browser and go to **[http://localhost:9999](http://localhost:9999)** – Lohnio is running.
 
-Beim ersten Besuch ein Konto erstellen (**Sign up**) und loslegen.
+On first visit, create an account (**Sign up**) and you're ready to go.
 
-> Die App läuft nur, solange das Terminal offen ist. Für dauerhaften Betrieb → [Schritt 6](#6-app-im-internet-betreiben).
+> The app only runs while the terminal is open. For permanent access → [Step 6](#6-running-the-app-online).
 
 ---
 
-## 6. App im Internet betreiben
+## 6. Running the app online
 
-Für dauerhaften Zugriff – auch vom Handy – kann Lohnio auf jedem Hosting-Dienst betrieben werden, der Next.js unterstützt.
+For permanent access from any device, Lohnio can be deployed to any hosting provider that supports Next.js.
 
-**Empfehlung: [Vercel](https://vercel.com)** – kostenloser Plan, direkte GitHub-Integration, keine Serverkonfiguration nötig.
+**Recommended: [Vercel](https://vercel.com)** – free plan, direct GitHub integration, no server configuration needed.
 
-1. Repo auf GitHub pushen
-2. Auf [vercel.com](https://vercel.com) anmelden → **New Project** → Repo auswählen → **Deploy**
-3. Umgebungsvariablen in den Vercel-Projekteinstellungen eintragen (siehe Tabelle unten)
-4. In den Auth-Einstellungen von Supabase die Vercel-Domain als erlaubte URL eintragen
+1. Push the repo to GitHub
+2. Sign in at [vercel.com](https://vercel.com) → **New Project** → select your repo → **Deploy**
+3. Add the environment variables in the Vercel project settings (see table below)
+4. In Supabase → **Authentication → URL Configuration**, add your Vercel domain as an allowed URL
 
-**Umgebungsvariablen** eintragen:
+**Environment variables:**
 
-| Variable | Wert |
-|----------|------|
-| `NEXT_PUBLIC_SUPABASE_URL` | Projekt-URL des Datenbankdienstes |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Öffentlicher API-Key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service-Role-Key *(nur für Admin-Seite)* |
-| `NEXT_PUBLIC_ADMIN_EMAIL` | Deine E-Mail-Adresse *(nur für Admin-Seite)* |
+| Variable | Where to find it |
+|----------|-----------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → service_role *(admin page only)* |
+| `NEXT_PUBLIC_ADMIN_EMAIL` | Your email address *(admin page only)* |
 
-**Build- und Startbefehl:**
+**Build and start commands (for self-hosted deployments):**
 ```bash
 npm run build
-next start        # Port 3000
+next start        # port 3000
 ```
 
-In den Auth-Einstellungen des Datenbankdienstes die echte Domain als erlaubte URL eintragen (z. B. `https://lohnio.meinedomain.ch`).
+**Install as an app on your phone:**
 
-**Als App auf dem Handy installieren:**
-
-Im Browser auf die Adresse gehen → „Zum Home-Bildschirm hinzufügen".
+Navigate to the app URL in your browser → "Add to Home Screen".
 
 ---
 
-## 7. Für Entwickler
+## 7. For developers
 
-### Tech Stack
+### Tech stack
 
 - **Framework**: Next.js 16 (App Router) + TypeScript
 - **Styling**: TailwindCSS v4 + Shadcn UI
-- **Daten & Auth**: Supabase (Postgres, RLS, Realtime)
-- **PDF**: jsPDF (Lohnabrechnung) + pdf-lib (ESTV Formular 11)
+- **Data & Auth**: Supabase (Postgres, RLS, Realtime)
+- **PDF**: jsPDF (payroll slip) + pdf-lib (ESTV Form 11)
 
-### Projektstruktur
+### Project structure
 
 ```
 lohnio/
-├── app/                   # Next.js Routen
-│   ├── payroll/           # Lohnabrechnungen
-│   ├── employees/         # Mitarbeiterverwaltung
-│   ├── yearly/            # Jahresübersicht + Lohnausweis
-│   ├── stunden/           # Öffentliche Stundeneingabe (kein Login)
-│   ├── settings/          # Einstellungen, Konto teilen
-│   └── auth/              # Login, Signup
+├── app/                   # Next.js routes
+│   ├── payroll/           # Payroll processing
+│   ├── employees/         # Employee management
+│   ├── yearly/            # Annual overview + wage certificate
+│   ├── stunden/           # Public hour submission (no login)
+│   ├── settings/          # Settings, account sharing
+│   └── auth/              # Login, signup
 ├── lib/
-│   ├── data/schema.ts     # TypeScript-Typen
-│   ├── hooks/             # React Hooks
-│   ├── supabase/          # DB-Clients (Browser, Server, Admin)
-│   └── utils/             # Berechnungen, PDF, PAIN.001, etc.
-├── supabase/migrations/   # init_schema.sql (einmaliges Setup)
-└── public/                # ESTV Lohnausweis-Formular (PDF)
+│   ├── data/schema.ts     # TypeScript types
+│   ├── hooks/             # React hooks
+│   ├── supabase/          # DB clients (browser, server, admin)
+│   └── utils/             # Calculations, PDF, PAIN.001, etc.
+├── supabase/migrations/   # init_schema.sql (one-time setup)
+└── public/                # ESTV wage certificate form (PDF)
 ```
 
 ### Scripts
 
 ```bash
-npm run dev        # Entwicklungsserver auf Port 9999
-npm run build      # Production-Build
-npm run start      # Production-Server auf Port 3000
+npm run dev        # Development server on port 9999
+npm run build      # Production build
+npm run start      # Production server on port 3000
 npm run lint       # ESLint
 ```
 
-### Code Guidelines
+### Code guidelines
 
-- Early Returns für Lesbarkeit
-- Keine unnötigen Abstraktionen
-- Accessibility: Skip-Link, ARIA, semantisches HTML
+- Early returns for readability
+- No unnecessary abstractions
+- Accessibility: skip link, ARIA, semantic HTML
 - TypeScript strict mode
 
 ---
 
-## Lizenz
+## License
 
-MIT License – frei nutzbar, adaptierbar und erweiterbar.
+MIT License – free to use, adapt, and extend.
