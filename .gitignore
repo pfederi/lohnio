@@ -47,5 +47,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# supabase migrations (lokale SQL-Dateien, nicht ins Repo)
-supabase/
+# Artikel, Screenshots und generierte Dokumente (lokal behalten)
+docs/
+
+# Supabase CLI-Artefakte (nicht ins Repo)
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+# supabase/migrations/ ist tracked – nur init_schema.sql, keine Produktionsdaten
