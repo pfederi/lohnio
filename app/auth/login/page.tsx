@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import { showError } from "@/lib/utils/toast";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { isPasskeyCancelled, isPasskeySupported } from "@/lib/utils/passkey";
+import { KeyRound } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -18,6 +20,33 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const [passkeyAvailable, setPasskeyAvailable] = useState(false);
+
+  useEffect(() => {
+    setPasskeyAvailable(isPasskeySupported());
+  }, []);
+
+  const handlePasskeyLogin = async () => {
+    setPasskeyLoading(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPasskey();
+      if (error) {
+        if (!isPasskeyCancelled(error)) {
+          showError("Anmeldung mit Passkey fehlgeschlagen", error);
+        }
+        return;
+      }
+      window.location.href = redirect;
+    } catch (err) {
+      if (!isPasskeyCancelled(err)) {
+        showError("Fehler bei der Anmeldung mit Passkey", err);
+      }
+    } finally {
+      setPasskeyLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,6 +227,25 @@ function LoginForm() {
                 {loading ? "Wird angemeldet…" : "Anmelden"}
               </Button>
             </form>
+            {passkeyAvailable && (
+              <>
+                <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="h-px flex-1 bg-border" />
+                  oder
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={handlePasskeyLogin}
+                  disabled={passkeyLoading || loading}
+                >
+                  <KeyRound className="size-4" aria-hidden />
+                  {passkeyLoading ? "Warte auf Passkey…" : "Mit Passkey anmelden"}
+                </Button>
+              </>
+            )}
             <p className="mt-4 text-center text-sm text-muted-foreground">
               Noch kein Konto?{" "}
               <Link href="/auth/signup" className="underline hover:no-underline">

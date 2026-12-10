@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useSettings, PASSWORD_HINT_EXPORT } from "@/lib/hooks/use-settings";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { UserMinus } from "lucide-react";
+import { PasskeySettings } from "@/components/passkey-settings";
 
 export default function SettingsPage() {
   const s = useSettings();
@@ -81,6 +82,8 @@ export default function SettingsPage() {
           </form>
         </CardContent>
       </Card>
+
+      <PasskeySettings />
 
       {s.isOwner ? (
         <>
