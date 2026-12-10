@@ -187,10 +187,14 @@ function employerToRow(e: Employer, userId: string): Omit<EmployerRow, "created_
   };
 }
 
+/**
+ * hours_submit_token wird bewusst nicht geschrieben: Er wird nur über /api/employees/hours-link
+ * gesetzt. Sonst könnte ein Speichern mit veralteten Daten einen versendeten Link ungültig machen.
+ */
 function employeeToRow(
   emp: Employee,
   userId: string
-): Omit<EmployeeRow, "created_at" | "updated_at"> {
+): Omit<EmployeeRow, "created_at" | "updated_at" | "hours_submit_token"> {
   return {
     id: ensureUUID(emp.id),
     user_id: userId,
@@ -213,7 +217,6 @@ function employeeToRow(
     quellensteuer_e0n: emp.quellensteuerE0N ?? null,
     quellensteuer_e0n_from: emp.quellensteuerE0NFrom ?? null,
     quellensteuer_e0n_to: emp.quellensteuerE0NTo ?? null,
-    hours_submit_token: emp.hoursSubmitToken ?? null,
   };
 }
 

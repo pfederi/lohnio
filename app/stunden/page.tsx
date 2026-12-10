@@ -37,20 +37,28 @@ type SubmissionItem = {
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-function getInitialLocale(): StundenLocale {
+function isStundenLocale(value: string | null): value is StundenLocale {
+  return !!value && STUNDEN_LOCALES_SORTED.includes(value as StundenLocale);
+}
+
+/**
+ * Reihenfolge: eigene Wahl auf diesem Gerät → Sprache aus dem Link (?lang=, vom Arbeitgeber gewählt)
+ * → Browsersprache.
+ */
+function getInitialLocale(linkLocale: string | null): StundenLocale {
   if (typeof window === "undefined") return "de";
   const stored = localStorage.getItem(STUNDEN_LOCALE_STORAGE_KEY);
-  if (stored && STUNDEN_LOCALES_SORTED.includes(stored as StundenLocale)) {
-    return stored as StundenLocale;
-  }
+  if (isStundenLocale(stored)) return stored;
+  if (isStundenLocale(linkLocale)) return linkLocale;
   return getStundenLocaleFromBrowser();
 }
 
 function StundenPageContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") ?? "";
+  const linkLocale = searchParams.get("lang");
   const [locale, setLocale] = useState<StundenLocale>(() =>
-    typeof window !== "undefined" ? getInitialLocale() : "de"
+    typeof window !== "undefined" ? getInitialLocale(linkLocale) : "de"
   );
   const [name, setName] = useState<string | null>(null);
   const [employer, setEmployer] = useState<string | null>(null);

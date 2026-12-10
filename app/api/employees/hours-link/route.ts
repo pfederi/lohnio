@@ -9,7 +9,11 @@ function generateToken(): string {
     .join("");
 }
 
-/** Geschützt: Link für Stundeneingabe erstellen (Token setzen, Link zurückgeben). */
+/**
+ * Geschützt: Link für Stundeneingabe holen.
+ * Ein bestehender Token wird wiederverwendet, damit bereits versendete Links gültig bleiben.
+ * Mit `regenerate: true` wird ein neuer Token gesetzt – der alte Link wird damit ungültig.
+ */
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const {
@@ -24,7 +28,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Kein Konto" }, { status: 403 });
   }
 
-  let body: { employeeId?: string };
+  let body: { employeeId?: string; regenerate?: boolean };
   try {
     body = await request.json();
   } catch {
@@ -35,17 +39,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "employeeId fehlt" }, { status: 400 });
   }
 
-  const token = generateToken();
   const admin = createAdminClient();
-  const { error } = await admin
+  const { data: employee, error: readError } = await admin
     .from("employees")
-    .update({ hours_submit_token: token })
+    .select("hours_submit_token")
     .eq("id", employeeId)
-    .eq("user_id", accountId);
+    .eq("user_id", accountId)
+    .maybeSingle();
 
-  if (error) {
-    console.error("hours-link update error:", error);
+  if (readError) {
+    console.error("hours-link read error:", readError);
     return NextResponse.json({ error: "Link konnte nicht erstellt werden" }, { status: 500 });
+  }
+  if (!employee) {
+    return NextResponse.json({ error: "Person nicht gefunden" }, { status: 404 });
+  }
+
+  let token: string | null = body.regenerate ? null : employee.hours_submit_token;
+  if (!token) {
+    token = generateToken();
+    const { error } = await admin
+      .from("employees")
+      .update({ hours_submit_token: token })
+      .eq("id", employeeId)
+      .eq("user_id", accountId);
+
+    if (error) {
+      console.error("hours-link update error:", error);
+      return NextResponse.json({ error: "Link konnte nicht erstellt werden" }, { status: 500 });
+    }
   }
 
   const origin = request.headers.get("origin") || request.nextUrl.origin;

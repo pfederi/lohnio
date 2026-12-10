@@ -17,9 +17,9 @@ import { Trash2, Edit2, Plus, Link2 } from "lucide-react";
 import { SWISS_CANTONS } from "@/lib/constants/swiss-cantons";
 import { useEmployees } from "@/lib/hooks/use-employees";
 import { getHolidayAllowancePercent } from "@/lib/utils/payroll-calculations";
-import { showSuccess, showError } from "@/lib/utils/toast";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { EmployeeDeleteDialog } from "@/components/employee-delete-dialog";
+import { HoursLinkDialog } from "@/components/hours-link-dialog";
 
 export default function EmployeesPage() {
   const {
@@ -38,7 +38,7 @@ export default function EmployeesPage() {
     handleNewEmployee,
   } = useEmployees();
 
-  const [hoursLinkLoading, setHoursLinkLoading] = useState<string | null>(null);
+  const [hoursLinkEmployee, setHoursLinkEmployee] = useState<{ id: string; firstName: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Employee | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -54,30 +54,6 @@ export default function EmployeesPage() {
       }
     } finally {
       setIsDeleting(false);
-    }
-  };
-
-  const handleCopyHoursLink = async (employeeId: string) => {
-    setHoursLinkLoading(employeeId);
-    try {
-      const res = await fetch("/api/employees/hours-link", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employeeId }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showError(data.error || "Link konnte nicht erstellt werden");
-        return;
-      }
-      if (data.link) {
-        await navigator.clipboard.writeText(data.link);
-        showSuccess("Link kopiert. An die Person senden – sie kann damit ohne Login ihre Stunden eintragen.");
-      }
-    } catch {
-      showError("Fehler beim Erstellen des Links");
-    } finally {
-      setHoursLinkLoading(null);
     }
   };
 
@@ -537,7 +513,7 @@ export default function EmployeesPage() {
             <Card>
               <CardContent className="py-12 text-center">
                 <p className="text-base text-muted-foreground">
-                  Noch keine Personen erfasst. Klicken Sie auf "Neue Person" um zu beginnen.
+                  Noch keine Personen erfasst. Klicken Sie auf «Neue Person», um zu beginnen.
                 </p>
               </CardContent>
             </Card>
@@ -578,12 +554,13 @@ export default function EmployeesPage() {
                           variant="outline"
                           size="sm"
                           className="w-full gap-1 justify-center"
-                          disabled={hoursLinkLoading === employee.id}
-                          onClick={() => handleCopyHoursLink(employee.id)}
-                          title="Link für Stundeneingabe (ohne Login) kopieren"
+                          onClick={() =>
+                            setHoursLinkEmployee({ id: employee.id, firstName: employee.firstName })
+                          }
+                          title="Link für Stundeneingabe (ohne Login) mit Erklärtext versenden"
                         >
                           <Link2 className="size-4 shrink-0" />
-                          {hoursLinkLoading === employee.id ? "…" : "Stunden-Link"}
+                          Stunden-Link
                         </Button>
                         <Button
                           variant="outline"
@@ -603,6 +580,12 @@ export default function EmployeesPage() {
           )}
         </section>
 
+        <HoursLinkDialog
+          employee={hoursLinkEmployee}
+          onOpenChange={(open) => {
+            if (!open) setHoursLinkEmployee(null);
+          }}
+        />
         <EmployeeDeleteDialog
           employee={deleteTarget}
           open={!!deleteTarget}

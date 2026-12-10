@@ -27,6 +27,8 @@ export type StundenStrings = {
   reportHoursTitle: string;
   employerLabel: string;
   helloIntro: string;
+  /** Nachricht an die Person beim Versenden des Stundenlinks – Platzhalter {name} und {link} */
+  inviteMessage: string;
   submitSuccessTitle: string;
   submitSuccessAgain: string;
   submitAgainButton: string;
@@ -89,6 +91,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Stunden melden",
     employerLabel: "Arbeitgeber",
     helloIntro: "hier kannst du deine geleisteten Stunden für die Lohnabrechnung eintragen.",
+    inviteMessage:
+      "Hallo {name}\n\nÜber diesen persönlichen Link kannst du deine geleisteten Arbeitsstunden für die Lohnabrechnung eintragen:\n{link}\n\nSo geht's: Link öffnen, Monat wählen, Stunden eingeben und absenden. Ein Login ist nicht nötig. Bitte gib den Link nicht weiter.",
     submitSuccessTitle: "Danke, deine Meldung wurde gespeichert.",
     submitSuccessAgain: "Du kannst das Formular erneut ausfüllen, um weitere Stunden zu melden.",
     submitAgainButton: "Nochmals ausfüllen",
@@ -136,6 +140,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Registar horas",
     employerLabel: "Empregador",
     helloIntro: "aqui pode registar as suas horas trabalhadas para o recibo de vencimento.",
+    inviteMessage:
+      "Olá {name}\n\nAtravés deste link pessoal pode registar as suas horas de trabalho para o recibo de vencimento:\n{link}\n\nComo funciona: abra o link, escolha o mês, introduza as horas e envie. Não é necessário iniciar sessão. Por favor, não partilhe este link.",
     submitSuccessTitle: "Obrigado, o seu registo foi guardado.",
     submitSuccessAgain: "Pode preencher o formulário novamente para registar mais horas.",
     submitAgainButton: "Preencher novamente",
@@ -183,6 +189,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Registrar horas",
     employerLabel: "Empleador",
     helloIntro: "aquí puede registrar sus horas trabajadas para la nómina.",
+    inviteMessage:
+      "Hola {name}\n\nCon este enlace personal puede registrar sus horas trabajadas para la nómina:\n{link}\n\nAsí funciona: abra el enlace, elija el mes, introduzca las horas y envíelas. No necesita iniciar sesión. Por favor, no comparta este enlace.",
     submitSuccessTitle: "Gracias, su registro se ha guardado.",
     submitSuccessAgain: "Puede rellenar el formulario de nuevo para registrar más horas.",
     submitAgainButton: "Rellenar de nuevo",
@@ -230,6 +238,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Segnala ore",
     employerLabel: "Datore di lavoro",
     helloIntro: "qui puoi inserire le ore lavorate per la busta paga.",
+    inviteMessage:
+      "Ciao {name}\n\nCon questo link personale puoi inserire le ore di lavoro svolte per la busta paga:\n{link}\n\nCome funziona: apri il link, scegli il mese, inserisci le ore e invia. Non serve alcun login. Per favore non condividere questo link.",
     submitSuccessTitle: "Grazie, la tua segnalazione è stata salvata.",
     submitSuccessAgain: "Puoi compilare di nuovo il modulo per segnalare altre ore.",
     submitAgainButton: "Compila di nuovo",
@@ -277,6 +287,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Saat bildir",
     employerLabel: "İşveren",
     helloIntro: "bordro için çalıştığınız saatleri buradan girebilirsiniz.",
+    inviteMessage:
+      "Merhaba {name}\n\nBu kişisel bağlantı üzerinden bordro için çalıştığınız saatleri girebilirsiniz:\n{link}\n\nNasıl yapılır: Bağlantıyı açın, ayı seçin, saatleri girin ve gönderin. Giriş yapmanız gerekmez. Lütfen bu bağlantıyı başkalarıyla paylaşmayın.",
     submitSuccessTitle: "Teşekkürler, bildiriminiz kaydedildi.",
     submitSuccessAgain: "Daha fazla saat bildirmek için formu tekrar doldurabilirsiniz.",
     submitAgainButton: "Tekrar doldur",
@@ -324,6 +336,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Prijavi sate",
     employerLabel: "Poslodavac",
     helloIntro: "ovdje možeš unijeti odrađene sate za obračun plaće.",
+    inviteMessage:
+      "Bok {name}\n\nPutem ove osobne poveznice možeš unijeti svoje odrađene radne sate za obračun plaće:\n{link}\n\nKako to funkcionira: otvori poveznicu, odaberi mjesec, unesi sate i pošalji. Prijava nije potrebna. Molim te, ne dijeli ovu poveznicu.",
     submitSuccessTitle: "Hvala, tvoj unos je spremljen.",
     submitSuccessAgain: "Možeš ponovno ispuniti obrazac za dodatne sate.",
     submitAgainButton: "Ponovno ispuni",
@@ -371,6 +385,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Prijavi sate",
     employerLabel: "Poslodavac",
     helloIntro: "ovdje možete unijeti odrađene sate za obračun plate.",
+    inviteMessage:
+      "Zdravo {name}\n\nPreko ovog ličnog linka možete unijeti svoje odrađene radne sate za obračun plate:\n{link}\n\nKako funkcioniše: otvorite link, odaberite mjesec, unesite sate i pošaljite. Prijava nije potrebna. Molimo vas da ne dijelite ovaj link.",
     submitSuccessTitle: "Hvala, vaš unos je sačuvan.",
     submitSuccessAgain: "Možete ponovo popuniti formular za dodatne sate.",
     submitAgainButton: "Ponovo popuni",
@@ -418,6 +434,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Пријави сате",
     employerLabel: "Послодавац",
     helloIntro: "овде можете унети одрађене сате за обрачун плате.",
+    inviteMessage:
+      "Здраво {name}\n\nПреко овог личног линка можете да унесете своје одрађене радне сате за обрачун плате:\n{link}\n\nКако функционише: отворите линк, изаберите месец, унесите сате и пошаљите. Пријава није потребна. Молимо вас да не делите овај линк.",
     submitSuccessTitle: "Хвала, ваш унос је сачуван.",
     submitSuccessAgain: "Можете поново попунити образац за додатне сате.",
     submitAgainButton: "Поново попуни",
@@ -465,6 +483,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Raporto orët",
     employerLabel: "Punëdhënësi",
     helloIntro: "këtu mund të vendosni orët e punuara për faturën e pagës.",
+    inviteMessage:
+      "Përshëndetje {name}\n\nMe këtë lidhje personale mund të regjistroni orët tuaja të punës për llogaritjen e pagës:\n{link}\n\nSi funksionon: hapni lidhjen, zgjidhni muajin, shkruani orët dhe dërgoni. Nuk nevojitet hyrje. Ju lutemi mos ua jepni këtë lidhje të tjerëve.",
     submitSuccessTitle: "Faleminderit, raporti u ruajt.",
     submitSuccessAgain: "Mund të plotësoni përsëri formularin për më shumë orë.",
     submitAgainButton: "Plotëso përsëri",
@@ -512,6 +532,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Déclarer les heures",
     employerLabel: "Employeur",
     helloIntro: "vous pouvez saisir ici vos heures travaillées pour la paie.",
+    inviteMessage:
+      "Bonjour {name}\n\nAvec ce lien personnel, vous pouvez saisir vos heures de travail pour la paie :\n{link}\n\nComment ça marche : ouvrez le lien, choisissez le mois, saisissez les heures et envoyez. Aucune connexion n'est nécessaire. Merci de ne pas transmettre ce lien.",
     submitSuccessTitle: "Merci, votre déclaration a été enregistrée.",
     submitSuccessAgain: "Vous pouvez remplir à nouveau le formulaire pour déclarer d'autres heures.",
     submitAgainButton: "Remplir à nouveau",
@@ -559,6 +581,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Zgłoś godziny",
     employerLabel: "Pracodawca",
     helloIntro: "tutaj możesz wpisać przepracowane godziny do listy płac.",
+    inviteMessage:
+      "Cześć {name}\n\nPrzez ten osobisty link możesz wpisać przepracowane godziny do rozliczenia wynagrodzenia:\n{link}\n\nJak to działa: otwórz link, wybierz miesiąc, wpisz godziny i wyślij. Logowanie nie jest potrzebne. Prosimy nie przekazywać tego linku innym osobom.",
     submitSuccessTitle: "Dziękujemy, zgłoszenie zostało zapisane.",
     submitSuccessAgain: "Możesz ponownie wypełnić formularz, aby zgłosić kolejne godziny.",
     submitAgainButton: "Wypełnij ponownie",
@@ -606,6 +630,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Raportează orele",
     employerLabel: "Angajator",
     helloIntro: "aici poți introduce orele lucrate pentru flotant.",
+    inviteMessage:
+      "Bună {name}\n\nPrin acest link personal îți poți introduce orele lucrate pentru calculul salariului:\n{link}\n\nCum funcționează: deschide linkul, alege luna, introdu orele și trimite. Nu este nevoie de autentificare. Te rugăm să nu transmiți acest link altor persoane.",
     submitSuccessTitle: "Mulțumim, raportul a fost salvat.",
     submitSuccessAgain: "Poți completa din nou formularul pentru a raporta alte ore.",
     submitAgainButton: "Completează din nou",
@@ -653,6 +679,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Подати години",
     employerLabel: "Роботодавець",
     helloIntro: "тут ви можете ввести відпрацьовані години для зарплатної відомості.",
+    inviteMessage:
+      "Вітаю, {name}\n\nЗа цим особистим посиланням ви можете ввести відпрацьовані години для розрахунку зарплати:\n{link}\n\nЯк це працює: відкрийте посилання, виберіть місяць, введіть години та надішліть. Входити в обліковий запис не потрібно. Будь ласка, не передавайте це посилання іншим.",
     submitSuccessTitle: "Дякуємо, ваше повідомлення збережено.",
     submitSuccessAgain: "Ви можете знову заповнити форму для подання додаткових годин.",
     submitAgainButton: "Заповнити знову",
@@ -700,6 +728,8 @@ const translations: Record<StundenLocale, StundenStrings> = {
     reportHoursTitle: "Подать часы",
     employerLabel: "Работодатель",
     helloIntro: "здесь вы можете ввести отработанные часы для расчёта зарплаты.",
+    inviteMessage:
+      "Здравствуйте, {name}\n\nПо этой личной ссылке вы можете ввести отработанные часы для расчёта зарплаты:\n{link}\n\nКак это работает: откройте ссылку, выберите месяц, введите часы и отправьте. Входить в учётную запись не нужно. Пожалуйста, не передавайте эту ссылку другим.",
     submitSuccessTitle: "Спасибо, ваша заявка сохранена.",
     submitSuccessAgain: "Вы можете снова заполнить форму для подачи дополнительных часов.",
     submitAgainButton: "Заполнить снова",
