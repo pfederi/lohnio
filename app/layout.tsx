@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Calistoga, Source_Sans_3, JetBrains_Mono } from "next/font/google";
+// Schriften aus npm (fontsource) statt next/font/google: kein Google-Abruf beim Build.
+// Google liefert dem Build-Server teils /l/font?kit=…-URLs, an denen Turbopack scheitert.
+import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
@@ -12,27 +15,6 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: "cover",
 };
-
-const calistoga = Calistoga({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-  weight: "400",
-});
-
-const sourceSans3 = Source_Sans_3({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500"],
-});
 
 export const metadata: Metadata = {
   title: "Lohnio - Lohnbearbeitung",
@@ -56,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="de" suppressHydrationWarning>
       <body
-        className={`${calistoga.variable} ${sourceSans3.variable} ${jetbrainsMono.variable} flex min-h-screen flex-col antialiased`}
+        className="flex min-h-screen flex-col antialiased"
       >
         <ThemeProvider>
           <ConditionalLayout>{children}</ConditionalLayout>

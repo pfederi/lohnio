@@ -139,6 +139,10 @@
   }
   
   body {
+    /* Schriften aus @fontsource (in app/layout.tsx importiert) */
+    --font-sans: "Source Sans 3 Variable";
+    --font-display: "Source Sans 3 Variable";
+    --font-mono: "JetBrains Mono Variable";
     @apply bg-background text-foreground;
     font-family: var(--font-sans), system-ui, sans-serif;
     padding-bottom: env(safe-area-inset-bottom, 0);
