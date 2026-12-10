@@ -14,6 +14,17 @@ export default function ReleaseNotesPage() {
       </p>
       <div className="prose prose-sm text-muted-foreground max-w-none">
         <section className="mb-8">
+          <h2 className="text-lg font-medium text-foreground mb-2">Version 1.2</h2>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><strong>Anmeldung mit Passkey</strong> – Melde dich per Face ID, Touch ID, Fingerabdruck oder Geräte-PIN an. Passkeys richtest du unter Einstellungen → „Passkeys“ ein; dein Passwort bleibt zusätzlich gültig.</li>
+            <li><strong>Stundenlink mit Erklärtext</strong> – Beim Versenden des Stundenlinks wählst du die Sprache der Person. Lohnio erstellt eine Nachricht mit kurzer Anleitung in 14 Sprachen, die du direkt teilen, per WhatsApp senden oder kopieren kannst. Die Stundenseite öffnet sich in der gewählten Sprache.</li>
+            <li><strong>Stundenlinks bleiben gültig</strong> – Ein bereits versendeter Link funktioniert weiter. Einen neuen Link erstellst du nur bei Bedarf, dann wird der alte ungültig.</li>
+            <li><strong>Lohnkosten-Verlauf mit Vorjahr</strong> – Die Übersicht zeigt die Nettolöhne pro Monat im Vergleich zum Vorjahr, inklusive Durchschnitt und Veränderung in Prozent.</li>
+            <li><strong>Dunkles Design</strong> – Lohnio gibt es jetzt auch dunkel. Der Schalter in der Navigation wechselt zwischen System, Hell und Dunkel.</li>
+            <li><strong>13. Monatslohn korrigiert</strong> – Der 13. Monatslohn wird neu als Jahresbrutto / 12 berechnet. Bei einem unvollständigen Jahr wird damit der anteilige Betrag ausbezahlt. Die Jahresübersicht zeigt den effektiv ausbezahlten 13. Monatslohn.</li>
+          </ul>
+        </section>
+        <section className="mb-8">
           <h2 className="text-lg font-medium text-foreground mb-2">Version 1.1</h2>
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Link zum Erfassen der Stunden</strong> – Du kannst pro Mitarbeiter einen persönlichen Link versenden (z. B. per Nachricht oder WhatsApp). Der Mitarbeiter öffnet den Link und trägt seine Stunden ein – ohne sich anmelden zu müssen.</li>
