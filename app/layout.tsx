@@ -54,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de">
+    <html lang="de" suppressHydrationWarning>
       <body
         className={`${calistoga.variable} ${sourceSans3.variable} ${jetbrainsMono.variable} flex min-h-screen flex-col antialiased`}
       >

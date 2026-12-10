@@ -8,9 +8,18 @@ import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, LogOut, Menu, Moon, Settings, Shield, Sun, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Monitor, Moon, Settings, Shield, Sun, X } from "lucide-react";
 
 const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+
+type ThemeChoice = "system" | "light" | "dark";
+
+/** Reihenfolge beim Umschalten: System → Hell → Dunkel → System */
+const THEME_OPTIONS: Record<ThemeChoice, { label: string; next: ThemeChoice; Icon: typeof Sun }> = {
+  system: { label: "System", next: "light", Icon: Monitor },
+  light: { label: "Hell", next: "dark", Icon: Sun },
+  dark: { label: "Dunkel", next: "system", Icon: Moon },
+};
 
 const navigation = [
   { name: "Übersicht", href: "/" },
@@ -22,7 +31,7 @@ const navigation = [
 export const Nav = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -89,16 +98,23 @@ export const Nav = () => {
   const closeMobile = () => setMobileMenuOpen(false);
 
   const signedIn = userEmail !== null;
-  const isDark = resolvedTheme === "dark";
+  const themeChoice: ThemeChoice =
+    theme === "light" || theme === "dark" ? theme : "system";
+  const currentTheme = THEME_OPTIONS[themeChoice];
+  const nextTheme = THEME_OPTIONS[currentTheme.next];
+  const ThemeIcon = currentTheme.Icon;
+  const cycleTheme = () => setTheme(currentTheme.next);
+  const themeAriaLabel = `Design: ${currentTheme.label}. Wechseln zu ${nextTheme.label}`;
 
   const themeMenuItem = (
     <button
       type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={cycleTheme}
+      aria-label={mounted ? themeAriaLabel : "Design wechseln"}
       className="flex min-h-[48px] w-full items-center gap-3 rounded-lg px-4 text-base font-medium text-foreground hover:bg-muted active:bg-muted touch-manipulation"
     >
-      {isDark ? <Sun className="size-5 shrink-0" aria-hidden /> : <Moon className="size-5 shrink-0" aria-hidden />}
-      {isDark ? "Helles Design" : "Dunkles Design"}
+      {mounted ? <ThemeIcon className="size-5 shrink-0" aria-hidden /> : <span className="size-5 shrink-0" aria-hidden />}
+      Design: {mounted ? currentTheme.label : ""}
     </button>
   );
 
@@ -202,17 +218,13 @@ export const Nav = () => {
               <div className="hidden md:flex items-center gap-1 ml-auto">
                 <button
                   type="button"
-                  onClick={() => setTheme(isDark ? "light" : "dark")}
+                  onClick={cycleTheme}
                   className="inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:text-foreground hover:bg-muted"
-                  aria-label={isDark ? "Zu hellem Design wechseln" : "Zu dunklem Design wechseln"}
-                  title={isDark ? "Helles Design" : "Dunkles Design"}
+                  aria-label={mounted ? themeAriaLabel : "Design wechseln"}
+                  title={mounted ? themeAriaLabel : undefined}
                 >
                   {mounted ? (
-                    isDark ? (
-                      <Sun className="size-5" aria-hidden />
-                    ) : (
-                      <Moon className="size-5" aria-hidden />
-                    )
+                    <ThemeIcon className="size-5" aria-hidden />
                   ) : (
                     <span className="size-5" aria-hidden />
                   )}
