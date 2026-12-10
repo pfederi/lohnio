@@ -88,7 +88,8 @@ export const calculatePayroll = (
   // Basis-Bruttolohn (ohne 13. Monatslohn)
   const baseGrossWage = workingWage + holidayAllowance + weekendAllowance;
 
-  // 13. Monatslohn = Durchschnitt Bruttolohn Januar bis Dezember (nur im Dezember)
+  // 13. Monatslohn = Jahresbrutto Januar bis Dezember / 12 (nur im Dezember).
+  // Geteilt wird immer durch 12, damit ein unvollständiges Jahr nur den anteiligen 13. ergibt.
   // Dezember zählt mit Basis-Brutto (ohne 13.), damit der 13. nicht doppelt reinkommt
   let thirteenthMonth = 0;
   if (month === 12) {
@@ -96,9 +97,8 @@ export const calculatePayroll = (
       (e) => e.period.month !== 12 && e.period.year === payrollYear
     ) ?? [];
     const sumOtherGross = otherMonths.reduce((sum, entry) => sum + entry.grossWage, 0);
-    const totalForAverage = sumOtherGross + baseGrossWage;
-    const count = otherMonths.length + 1;
-    thirteenthMonth = roundTo5Rappen(totalForAverage / count);
+    const yearlyGross = sumOtherGross + baseGrossWage;
+    thirteenthMonth = roundTo5Rappen(yearlyGross / 12);
   }
 
   // Bruttolohn (inkl. 13. Monatslohn im Dezember)
@@ -160,27 +160,6 @@ export function getEffectiveWithholdingTaxE0N(
   }
   return 0;
 }
-
-/**
- * Berechnet den Durchschnitt der monatlichen Bruttolöhne (für Anzeige „Durchschnittlicher Monatslohn/13. Monatslohn“).
- * Dezember zählt ohne 13. Monatslohn (nur Basis-Brutto), damit der Durchschnitt nicht doppelt den 13. enthält.
- * Auf 5 Rappen gerundet.
- */
-export const calculateThirteenthMonth = (
-  payrollEntries: PayrollEntry[]
-): number => {
-  if (payrollEntries.length === 0) return 0;
-
-  const totalBaseGross = payrollEntries.reduce((sum, entry) => {
-    const gross = entry.period.month === 12 && (entry.thirteenthMonth ?? 0) > 0
-      ? entry.grossWage - entry.thirteenthMonth!
-      : entry.grossWage;
-    return sum + gross;
-  }, 0);
-  const averageGrossWage = totalBaseGross / payrollEntries.length;
-
-  return roundTo5Rappen(averageGrossWage);
-};
 
 /**
  * Rundet einen Betrag auf 5 Rappen (0.05 CHF):

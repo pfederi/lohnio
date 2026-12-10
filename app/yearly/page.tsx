@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  calculateThirteenthMonth,
   formatCurrency,
   formatCurrencyDeduction,
   getEffectiveWithholdingTaxE0N,
@@ -97,8 +96,11 @@ function YearlyPageContent() {
                 (s, e) => s + e.totalDeductions + getEffectiveWithholdingTaxE0N(e, employee),
                 0
               );
-// 13. Monatslohn = Durchschnitt Brutto Jan–Dez (Dezember ohne 13.), gleiche Formel wie in Lohnabrechnung
-              const thirteenthMonth = calculateThirteenthMonth(entries);
+              // 13. Monatslohn = effektiv ausbezahlter Betrag (wie auf dem Lohnausweis),
+              // damit Lohn Total + 13. Monatslohn = Bruttolohn Total stimmt
+              const thirteenthMonth = roundTo5Rappen(
+                entries.reduce((s, e) => s + (e.thirteenthMonth ?? 0), 0)
+              );
 
               const handleOfficialFormClick = () => handleOfficialFormFill(employee, entries);
 
