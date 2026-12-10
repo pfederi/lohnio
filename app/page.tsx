@@ -29,20 +29,9 @@ export default function Home() {
   return (
     <div className="bg-background">
       <div className="container mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 md:px-8 md:py-16 lg:px-12">
-        <section className="mb-12 md:mb-16">
-          <div className="inline-flex items-center gap-3 rounded-full border border-accent/30 bg-accent/5 px-5 py-2 mb-6 md:mb-8">
-            <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
-            <span className="font-mono text-xs uppercase tracking-[0.15em] text-accent">
-              Lohnbearbeitung
-            </span>
-          </div>
-          <h1 className="text-3xl font-normal tracking-tight leading-[1.1] text-foreground sm:text-4xl md:text-6xl lg:text-[5.25rem] mb-4 md:mb-6">
-            Lohnio
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl lg:text-2xl leading-relaxed text-muted-foreground max-w-2xl">
-            Einfaches Tool für Lohnbearbeitung. Erstelle professionelle Lohnabrechnungen in wenigen Minuten – für Mitarbeiter auf Stundenbasis wie Haushaltshilfen und Betreuungspersonen.
-          </p>
-        </section>
+        <h1 className="text-4xl font-normal tracking-tight text-foreground md:text-5xl lg:text-6xl mb-8 md:mb-12">
+          Übersicht
+        </h1>
 
         <section className="mb-12 md:mb-16" aria-label="Übersicht Kennzahlen">
           <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-3">
