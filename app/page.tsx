@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MonthlyWagesChart } from "@/components/monthly-wages-chart";
 import { formatCurrency, roundTo5Rappen } from "@/lib/utils/payroll-calculations";
 import { useHomeStats } from "@/lib/hooks/use-home-stats";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { Users, FileText, Wallet, Github } from "lucide-react";
+import { Users, FileText, Wallet, Github, TrendingUp } from "lucide-react";
 
 export default function Home() {
   const { loading, data: stats, hasData } = useHomeStats();
@@ -23,7 +24,7 @@ export default function Home() {
     );
   }
 
-  const { employeeCount, payrollCountThisYear, currentYear, totalNetWage } = stats!;
+  const { employeeCount, payrollCountThisYear, currentYear, previousYear, totalNetWage, monthly } = stats!;
 
   return (
     <div className="bg-background">
@@ -88,6 +89,25 @@ export default function Home() {
               </CardContent>
             </Card>
           </div>
+        </section>
+
+        <section className="mb-12 md:mb-16" aria-label="Lohnkosten-Verlauf">
+          <Card className="border-border/80">
+            <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+              <div>
+                <CardTitle className="text-base font-medium text-muted-foreground">
+                  Lohnkosten-Verlauf
+                </CardTitle>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Nettolohn pro Monat {currentYear} im Vergleich zu {previousYear}
+                </p>
+              </div>
+              <TrendingUp className="size-5 text-muted-foreground/70" aria-hidden />
+            </CardHeader>
+            <CardContent>
+              <MonthlyWagesChart months={monthly} currentYear={currentYear} previousYear={previousYear} />
+            </CardContent>
+          </Card>
         </section>
 
         <section>
