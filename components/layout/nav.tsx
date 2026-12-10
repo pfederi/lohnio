@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, LogOut, Menu, Settings, Shield, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Moon, Settings, Shield, Sun, X } from "lucide-react";
 
 const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
 
@@ -21,10 +22,16 @@ const navigation = [
 export const Nav = () => {
   const pathname = usePathname();
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     try {
@@ -82,6 +89,18 @@ export const Nav = () => {
   const closeMobile = () => setMobileMenuOpen(false);
 
   const signedIn = userEmail !== null;
+  const isDark = resolvedTheme === "dark";
+
+  const themeMenuItem = (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="flex min-h-[48px] w-full items-center gap-3 rounded-lg px-4 text-base font-medium text-foreground hover:bg-muted active:bg-muted touch-manipulation"
+    >
+      {isDark ? <Sun className="size-5 shrink-0" aria-hidden /> : <Moon className="size-5 shrink-0" aria-hidden />}
+      {isDark ? "Helles Design" : "Dunkles Design"}
+    </button>
+  );
 
   const mobileMenuContent = signedIn && (
     <>
@@ -126,6 +145,7 @@ export const Nav = () => {
           <Settings className="size-5 shrink-0" aria-hidden />
           Einstellungen
         </Link>
+        {themeMenuItem}
         <button
           type="button"
           onClick={() => {
@@ -156,7 +176,7 @@ export const Nav = () => {
             Lohnio
           </Link>
 
-          {/* Desktop: Nav-Links + Profil-Dropdown */}
+          {/* Desktop: Nav-Links + Theme-Toggle + Profil-Dropdown */}
           {signedIn && (
             <>
               <div className="hidden md:flex items-center gap-1">
@@ -179,59 +199,78 @@ export const Nav = () => {
                   );
                 })}
               </div>
-              <div className="hidden md:block relative" ref={dropdownRef}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setDropdownOpen((o) => !o)}
-                  className="gap-2 text-muted-foreground hover:text-foreground min-w-0 max-w-[220px] lg:max-w-[280px] min-h-[44px]"
-                  aria-expanded={dropdownOpen}
-                  aria-haspopup="menu"
-                  aria-label={`Profilmenü: ${userEmail ?? "eingeloggt"}. Menü öffnen`}
-                  aria-controls="user-menu"
-                  id="user-menu-button"
+              <div className="hidden md:flex items-center gap-1 ml-auto">
+                <button
+                  type="button"
+                  onClick={() => setTheme(isDark ? "light" : "dark")}
+                  className="inline-flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:text-foreground hover:bg-muted"
+                  aria-label={isDark ? "Zu hellem Design wechseln" : "Zu dunklem Design wechseln"}
+                  title={isDark ? "Helles Design" : "Dunkles Design"}
                 >
-                  <span className="truncate">{userEmail}</span>
-                  <ChevronDown className={cn("size-4 shrink-0", dropdownOpen && "rotate-180")} aria-hidden />
-                </Button>
-                {dropdownOpen && (
-                  <div
-                    id="user-menu"
-                    className="absolute right-0 top-full mt-1 min-w-[180px] rounded-lg border border-border bg-white py-1 shadow-md"
-                    role="menu"
-                    aria-label="Profilmenü"
+                  {mounted ? (
+                    isDark ? (
+                      <Sun className="size-5" aria-hidden />
+                    ) : (
+                      <Moon className="size-5" aria-hidden />
+                    )
+                  ) : (
+                    <span className="size-5" aria-hidden />
+                  )}
+                </button>
+                <div className="relative" ref={dropdownRef}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setDropdownOpen((o) => !o)}
+                    className="gap-2 text-muted-foreground hover:text-foreground min-w-0 max-w-[220px] lg:max-w-[280px] min-h-[44px]"
+                    aria-expanded={dropdownOpen}
+                    aria-haspopup="menu"
+                    aria-label={`Profilmenü: ${userEmail ?? "eingeloggt"}. Menü öffnen`}
+                    aria-controls="user-menu"
+                    id="user-menu-button"
                   >
-                    {ADMIN_EMAIL && userEmail === ADMIN_EMAIL && (
+                    <span className="truncate">{userEmail}</span>
+                    <ChevronDown className={cn("size-4 shrink-0", dropdownOpen && "rotate-180")} aria-hidden />
+                  </Button>
+                  {dropdownOpen && (
+                    <div
+                      id="user-menu"
+                      className="absolute right-0 top-full mt-1 min-w-[180px] rounded-lg border border-border bg-popover py-1 shadow-md"
+                      role="menu"
+                      aria-label="Profilmenü"
+                    >
+                      {ADMIN_EMAIL && userEmail === ADMIN_EMAIL && (
+                        <Link
+                          href="/admin"
+                          role="menuitem"
+                          className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent min-h-[44px]"
+                          onClick={() => setDropdownOpen(false)}
+                        >
+                          <Shield className="size-4" />
+                          Admin
+                        </Link>
+                      )}
                       <Link
-                        href="/admin"
+                        href="/settings"
                         role="menuitem"
                         className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent min-h-[44px]"
                         onClick={() => setDropdownOpen(false)}
                       >
-                        <Shield className="size-4" />
-                        Admin
+                        <Settings className="size-4" />
+                        Einstellungen
                       </Link>
-                    )}
-                    <Link
-                      href="/settings"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent/10 hover:text-accent min-h-[44px]"
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      <Settings className="size-4" />
-                      Einstellungen
-                    </Link>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-destructive/10 hover:text-destructive min-h-[44px]"
-                      onClick={handleSignOut}
-                    >
-                      <LogOut className="size-4" />
-                      Abmelden
-                    </button>
-                  </div>
-                )}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-destructive/10 hover:text-destructive min-h-[44px]"
+                        onClick={handleSignOut}
+                      >
+                        <LogOut className="size-4" />
+                        Abmelden
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </>
           )}

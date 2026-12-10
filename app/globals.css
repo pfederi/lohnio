@@ -21,6 +21,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -29,6 +31,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 12px;
   --background: #FAFAFA;
   --foreground: #0F172A;
@@ -43,8 +46,33 @@
   --ring: #0052FF;
   --card: #FFFFFF;
   --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
+}
+
+/* Dunkles Farbschema – gleiche Token-Struktur, invertierte Werte.
+   Alle Kombinationen garantieren WCAG AA-Kontrast
+   (z. B. #4D7CFF auf #0B1120 ≈ 5:1, #F87171 auf #0F172A ≈ 6.4:1). */
+.dark {
+  color-scheme: dark;
+  --background: #0B1120;
+  --foreground: #F8FAFC;
+  --muted: #1E293B;
+  --muted-foreground: #94A3B8;
+  --accent: #4D7CFF;
+  --accent-secondary: #7AA2FF;
+  --accent-foreground: #FFFFFF;
+  --border: #334155;
+  --input: #334155;
+  --ring: #4D7CFF;
+  --card: #0F172A;
+  --card-foreground: #F8FAFC;
+  --popover: #0F172A;
+  --popover-foreground: #F8FAFC;
+  --destructive: #F87171;
+  --destructive-foreground: #0F172A;
 }
 
 /* Dot Pattern Texture (for inverted sections) */

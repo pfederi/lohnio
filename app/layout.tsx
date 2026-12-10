@@ -3,6 +3,7 @@ import { Calistoga, Source_Sans_3, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
+import { ThemeProvider } from "@/components/theme-provider";
 
 export const viewport: Viewport = {
   themeColor: "#0052FF",
@@ -57,8 +58,10 @@ export default function RootLayout({
       <body
         className={`${calistoga.variable} ${sourceSans3.variable} ${jetbrainsMono.variable} flex min-h-screen flex-col antialiased`}
       >
-        <ConditionalLayout>{children}</ConditionalLayout>
-        <Toaster />
+        <ThemeProvider>
+          <ConditionalLayout>{children}</ConditionalLayout>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );
