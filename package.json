@@ -4,7 +4,7 @@
   "private": true,
   "icon": "app/icon.svg",
   "engines": {
-    "node": ">=20.9.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev -p 9999 --webpack",
